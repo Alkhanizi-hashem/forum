@@ -1,37 +1,37 @@
 package main
 
 import (
-	// "database/sql"
+	"database/sql"
 	"fmt"
-	// "log"
+	"log"
 	"net/http"
 	"os"
 	"strconv"
 	"text/template"
-//  "github.com/mattn/go-sqlite3"
+    "github.com/mattn/go-sqlite3"
 )
 
-// var db *sql.DB
+var db *sql.DB
 
-// func initDB() {
-// 	var err error
-// 	db, err = sql.Open("sqlite3", "./users.db")
-// 	if err != nil {
-// 		log.Fatal(err)
-// 	}
+func initDB() {
+	var err error
+	db, err = sql.Open("sqlite3", "./users.db")
+	if err != nil {
+		log.Fatal(err)
+	}
 
-// 	query := `CREATE TABLE IF NOT EXISTS users (
-//         id INTEGER PRIMARY KEY AUTOINCREMENT,
-//         name TEXT,
-//         email TEXT UNIQUE,
-//         password TEXT
-//     )`
-// 	_, err = db.Exec(query)
-// 	if err != nil {
-// 		log.Fatal(err)
-// 	}
-// 	fmt.Println("Database initialized!")
-// }
+	query := `CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT,
+        email TEXT UNIQUE,
+        password TEXT
+    )`
+	_, err = db.Exec(query)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Database initialized!")
+}
 func path(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" && r.URL.Path != "/sign-in" {
 		ErrorRender(w, 404)
@@ -57,46 +57,46 @@ func homepage(w http.ResponseWriter, r *http.Request) {
 	err = temp.Execute(w, 1)
 }
 
-// func registerHandler(w http.ResponseWriter, r *http.Request) {
-// 	if r.Method == http.MethodPost {
-// 		name := r.FormValue("name")
-// 		email := r.FormValue("email")
-// 		password := r.FormValue("password") // Password stored as plain text
+func registerHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodPost {
+		name := r.FormValue("name")
+		email := r.FormValue("email")
+		password := r.FormValue("password") // Password stored as plain text
 
-// 		// Insert user into the database
-// 		_, err := db.Exec("INSERT INTO users (name, email, password) VALUES (?, ?, ?)", name, email, password)
-// 		if err != nil {
-// 			http.Error(w, "Error registering user", http.StatusInternalServerError)
-// 			return
-// 		}
-// 		fmt.Fprintf(w, "Registration successful!")
-// 	}
-// }
+		// Insert user into the database
+		_, err := db.Exec("INSERT INTO users (name, email, password) VALUES (?, ?, ?)", name, email, password)
+		if err != nil {
+			http.Error(w, "Error registering user", http.StatusInternalServerError)
+			return
+		}
+		fmt.Fprintf(w, "Registration successful!")
+	}
+}
 
-// func loginHandler(w http.ResponseWriter, r *http.Request) {
-// 	if r.Method == http.MethodPost {
-// 		email := r.FormValue("email")
-// 		password := r.FormValue("password")
+func loginHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodPost {
+		email := r.FormValue("email")
+		password := r.FormValue("password")
 
-// 		// Query user from the database
-// 		row := db.QueryRow("SELECT password FROM users WHERE email = ?", email)
+		// Query user from the database
+		row := db.QueryRow("SELECT password FROM users WHERE email = ?", email)
 
-// 		var storedPassword string
-// 		err := row.Scan(&storedPassword)
-// 		if err != nil {
-// 			http.Error(w, "Invalid email or password", http.StatusUnauthorized)
-// 			return
-// 		}
+		var storedPassword string
+		err := row.Scan(&storedPassword)
+		if err != nil {
+			http.Error(w, "Invalid email or password", http.StatusUnauthorized)
+			return
+		}
 
-// 		// Compare the passwords directly
-// 		if password != storedPassword {
-// 			http.Error(w, "Invalid email or password", http.StatusUnauthorized)
-// 			return
-// 		}
+		// Compare the passwords directly
+		if password != storedPassword {
+			http.Error(w, "Invalid email or password", http.StatusUnauthorized)
+			return
+		}
 
-// 		fmt.Fprintf(w, "Login successful!")
-// 	}
-// }
+		fmt.Fprintf(w, "Login successful!")
+	}
+}
 
 func ErrorRender(w http.ResponseWriter, e int) {
 	if e == 400 {
@@ -130,7 +130,7 @@ func ErrorRender(w http.ResponseWriter, e int) {
 	}
 }
 func main() {
-	// initDB()
+	initDB()
 	var err error
 	http.HandleFunc("/", path)
 	// http.HandleFunc("/login", loginHandler)

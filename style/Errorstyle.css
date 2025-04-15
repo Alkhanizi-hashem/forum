@@ -1,0 +1,55 @@
+:root {
+    --bg-dark: #424658;
+    --bg-normal: #444758;
+    --accent: #2d9cdb;
+    --text: #ffffff;
+    --text-muted: #999;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: radial-gradient(circle at center, #1d2031 0%, #12141e 100%);
+    color: var(--text);
+    text-align: center;
+    padding: 2rem;
+}
+
+h1 {
+    color: var(--text);
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+h2 {
+    font-family: 'Segoe UI', sans-serif;
+    color: var(--text-muted);
+    background-color: var(--bg-normal);
+    padding: 1rem;
+    width: 50%;
+    margin: 0 auto 1rem auto;
+    /* Centers and adds spacing */
+    border-radius: 8px;
+    text-align: center;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h2:hover {
+    background-color: var(--accent);
+    color: #000;
+}
+
+button {
+    background-color: var(--accent);
+    color: #fff;
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+button:hover {
+    background-color: #1a7bbf;
+    color: #e0e0e0;
+}
