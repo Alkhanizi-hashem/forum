@@ -17,18 +17,18 @@ import (
 
 // Structs to hold the post, comment, and reaction data
 type Post struct {
-	ID      int
-	Title   string
-	Content string
-	Author  string
+	ID       int
+	Title    string
+	Content  string
+	Author   string
 	Comments []Comment
 }
 
 type Comment struct {
-	ID      int
-	Content string
-	Author  string
-	Likes   int
+	ID       int
+	Content  string
+	Author   string
+	Likes    int
 	Dislikes int
 }
 
@@ -116,7 +116,6 @@ CREATE TABLE comment_likes (
 	fmt.Println("Database initialized!")
 }
 
-
 func SaveTableSchemasToFile(dbPath, outputFile string) error {
 	db, err := sql.Open("sqlite3", dbPath)
 	if err != nil {
@@ -151,19 +150,27 @@ func SaveTableSchemasToFile(dbPath, outputFile string) error {
 }
 
 func path(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path != "/" && r.URL.Path != "/sign-in" {
+	if r.URL.Path != "/" && r.URL.Path != "/login" {
 		ErrorRender(w, 404)
 		return
 	}
-	signinpage(w)
+	homepage(w, r)
 }
-func signinpage(w http.ResponseWriter) {
-	temp, err := template.ParseFiles("html/signinpage.html")
+func login(w http.ResponseWriter, r *http.Request) {
+	temp, err := template.ParseFiles("html/login.html")
 	if err != nil {
 		ErrorRender(w, 500)
 		return
 	}
-	err = temp.Execute(w, 1)
+	temp.Execute(w, 1)
+}
+func register(w http.ResponseWriter, r *http.Request) {
+	temp, err := template.ParseFiles("html/register.html")
+	if err != nil {
+		ErrorRender(w, 500)
+		return
+	}
+	temp.Execute(w, 1)
 }
 
 func InspectDatabase(dbPath string) error {
@@ -231,7 +238,7 @@ func homepage(w http.ResponseWriter, r *http.Request) {
 		ErrorRender(w, 500)
 		return
 	}
-	err = temp.Execute(w, 1)
+	err = temp.Execute(w, 0)
 }
 
 func registerHandler(w http.ResponseWriter, r *http.Request) {
@@ -270,8 +277,8 @@ func loginHandler(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Invalid email or password", http.StatusUnauthorized)
 			return
 		}
-
 		fmt.Fprintf(w, "Login successful!")
+
 	}
 }
 
@@ -383,89 +390,10 @@ func getPosts(w http.ResponseWriter, r *http.Request) {
 	tmpl.Execute(w, posts)
 }
 
-func getPostsWithComments(w http.ResponseWriter, r *http.Request) {
-	// Query to get posts along with their authors
-	rows, err := db.Query(`
-		SELECT p.id, p.title, p.content, u.name 
-		FROM posts p
-		JOIN users u ON p.user_id = u.id
-	`)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	defer rows.Close()
 
-	var posts []Post
-
-	// Loop through each post and get associated comments and reactions
-	for rows.Next() {
-		var post Post
-		err := rows.Scan(&post.ID, &post.Title, &post.Content, &post.Author)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-
-		// Get comments for this post
-		commentRows, err := db.Query(`
-			SELECT c.id, c.content, u.name 
-			FROM comments c 
-			JOIN users u ON c.user_id = u.id 
-			WHERE c.post_id = ?`, post.ID)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-
-		// Fetch each comment
-		var comments []Comment
-		for commentRows.Next() {
-			var comment Comment
-			err := commentRows.Scan(&comment.ID, &comment.Content, &comment.Author)
-			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
-				return
-			}
-
-			// Get reactions (likes/dislikes) for the comment
-			var likeCount, dislikeCount int
-			err = db.QueryRow(`
-				SELECT COUNT(*) FROM comment_likes WHERE comment_id = ? AND reaction = 'like'`, comment.ID).Scan(&likeCount)
-			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
-				return
-			}
-
-			err = db.QueryRow(`
-				SELECT COUNT(*) FROM comment_likes WHERE comment_id = ? AND reaction = 'dislike'`, comment.ID).Scan(&dislikeCount)
-			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
-				return
-			}
-
-			// Add comment's likes/dislikes to the comment struct
-			comment.Likes = likeCount
-			comment.Dislikes = dislikeCount
-
-			// Add comment to the post
-			comments = append(comments, comment)
-		}
-		post.Comments = comments
-		posts = append(posts, post)
-	}
-
-	// Render HTML template with posts and their comments
-	tmpl, err := template.ParseFiles("posts_with_comments.html")
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	tmpl.Execute(w, posts)
-}
 func main() {
 	initDB()
-	//InspectDatabase("users.db")
+	// InspectDatabase("users.db")
 
 	erro := SaveTableSchemasToFile("users.db", "schema_output.sql")
 	if erro != nil {
@@ -473,9 +401,11 @@ func main() {
 	}
 	var err error
 	http.HandleFunc("/", path)
-	http.HandleFunc("/login", loginHandler)
-	http.HandleFunc("/register", registerHandler) // Added route for registration
+	http.HandleFunc("/login", login)
+	http.HandleFunc("/register", register)
+	http.HandleFunc("/registerHandler", registerHandler)
 	http.HandleFunc("/homepage", homepage)
+	http.HandleFunc("/loginhandler", loginHandler)
 	http.Handle("/style/", http.StripPrefix("/style/", http.FileServer(http.Dir("style"))))
 
 	port := 8080

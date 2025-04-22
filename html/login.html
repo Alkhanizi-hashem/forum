@@ -12,19 +12,14 @@
 <body>
 
     <div class="form-container">
-        <h2>Register</h2>
-        <form method="POST" action="/register">
-            <input type="text" name="name" placeholder="Name" required>
-            <input type="email" name="email" placeholder="Email" required>
-            <input type="password" name="password" placeholder="Password" required>
-            <button type="submit">Register</button>
-        </form>
-
         <h2>Login</h2>
-        <form method="POST" action="/homepage">
+        <form method="POST" action="/loginhandler">
             <input type="email" name="email" placeholder="Email" required>
             <input type="password" name="password" placeholder="Password" required>
             <button type="submit" name="login">Login</button>
+        </form>
+        <form method="POST" action="/register">
+            <button type="submit" name="register">register</button>
         </form>
     </div>
 </body>
