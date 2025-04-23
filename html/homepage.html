@@ -18,17 +18,28 @@
     <div class="profile">
       <i class="fas fa-bell"></i>
       <img src="https://i.pravatar.cc/30" alt="avatar" style="border-radius: 50%">
-      <span>Guest</span>
+      <span>{{.UserMode}}</span>
+
+      {{if eq .UserMode "Guest"}}
       <form method="POST" action="/login">
         <button class="btnp">Login</button>
       </form>
+      {{else}}
+      <form method="POST" action="/logout">
+        <button class="btnp">Logout</button>
+      </form>
+      {{end}}
     </div>
+
+
   </header>
 
   <section class="discussion">
     <h1>General Discussion</h1>
     <p>Post your general discussion topics here</p>
-    <button class="btn">NEW DISCUSSION</button>
+    <form action="/NewDisscution" method="POST">
+      <button class="btn">NEW DISCUSSION</button>
+    </form>
   </section>
 
   <section class="container">
