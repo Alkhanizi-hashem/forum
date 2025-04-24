@@ -12,11 +12,30 @@
 <body>
     <div class="disecustion-container ">
         <h2>New Discussion</h2>
-        <form method="POST" action="/homepage">
-            <input type="tilte" name="tilte" placeholder="Tilte" required>
-            <input type="content" name="content" placeholder="Content" required>
+        <form method="POST" action="/NewDisscutionHandler">
+            <input type="text" name="title" placeholder="Title" required> <!-- Fixed name typo -->
+            <textarea name="content" placeholder="Content" required></textarea>
+            <!-- Textarea for better content input -->
+
+            <label>Select a category:</label><br>
+            <input type="radio" id="history" name="category" value="1" required>
+            <label for="history">History</label><br>
+
+            <input type="radio" id="news" name="category" value="2" required>
+            <label for="news">News</label><br>
+
+            <input type="radio" id="science" name="category" value="3" required>
+            <label for="science">Science</label><br>
+
+            <input type="radio" id="sport" name="category" value="4" required>
+            <label for="sport">Sport</label><br>
+
+            <input type="radio" id="gaming" name="category" value="5" required>
+            <label for="gaming">Gaming</label><br>
+
             <button type="submit" name="Register">Post it!</button>
         </form>
+
 
 </body>
 

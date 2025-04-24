@@ -1,6 +1,7 @@
 package Methods
 
 import (
+	"fmt"
 	"net/http"
 )
 
@@ -9,7 +10,6 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		email := r.FormValue("email")
 		password := r.FormValue("password")
 
-		// Query user from database
 		row := db.QueryRow("SELECT password FROM users WHERE email = ?", email)
 		var storedPassword string
 		err := row.Scan(&storedPassword)
@@ -18,13 +18,17 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Invalid email or password", http.StatusUnauthorized)
 			return
 		}
-
-		// Set a cookie to track logged-in user
+		var userID int
+		err = db.QueryRow("SELECT id FROM users WHERE email = ?", email).Scan(&userID)
+		if err != nil{
+			http.Error(w,"User ID not found", http.StatusInternalServerError)
+			return
+		}
 		http.SetCookie(w, &http.Cookie{
-			Name:   "user_email",
-			Value:  email,
+			Name:   "user",
+			Value:  fmt.Sprintf("%d", userID),
 			Path:   "/",
-			MaxAge: 3600, // Expires in 1 hour
+			MaxAge: 3600,
 		})
 
 		http.Redirect(w, r, "/homepage", http.StatusSeeOther)

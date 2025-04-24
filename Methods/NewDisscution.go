@@ -5,7 +5,7 @@ import (
 	"net/http"
 )
 
-func NewDisscutionHandler(w http.ResponseWriter, r *http.Request) {
+func NewDisscution(w http.ResponseWriter, r *http.Request) {
 	temp, err := template.ParseFiles("html/newDiscussion.html")
 	if err != nil {
 		ErrorRender(w, 500)

@@ -18,9 +18,9 @@
     <div class="profile">
       <i class="fas fa-bell"></i>
       <img src="https://i.pravatar.cc/30" alt="avatar" style="border-radius: 50%">
-      <span>{{.UserMode}}</span>
+      <span>{{.User.Email}}</span>
 
-      {{if eq .UserMode "Guest"}}
+      {{if eq .User.Email "Guest"}}
       <form method="POST" action="/login">
         <button class="btnp">Login</button>
       </form>
@@ -41,7 +41,6 @@
       <button class="btn">NEW DISCUSSION</button>
     </form>
   </section>
-
   <section class="container">
     <aside class="sidebar">
       <h3>Categories</h3>
@@ -54,42 +53,20 @@
     </aside>
 
     <main class="main">
-
-
+      {{range .Posts}}
       <div class="post">
-        <div class="title">User Profile/ACL to Control Target Blog Audience</div>
+        <div class="title">{{.Title}}</div>
+        <p><strong>Author:</strong> {{.Author}}</p>
+        <p>{{.Content}}</p>
+        <small>Posted on {{.CreatedAt}}</small>
         <div class="actions">
           <button class="action-btn"><i class="fas fa-thumbs-up"></i> Like</button>
           <button class="action-btn"><i class="fas fa-comment"></i> Comment</button>
         </div>
       </div>
-
-      <div class="post">
-        <div class="title">User Profile/ACL to Control Target Blog Audience</div>
-        <div class="actions">
-          <button class="action-btn"><i class="fas fa-thumbs-up"></i> Like</button>
-          <button class="action-btn"><i class="fas fa-comment"></i> Comment</button>
-        </div>
-      </div>
-
-      <div class="post">
-        <div class="title">User Profile/ACL to Control Target Blog Audience</div>
-        <div class="actions">
-          <button class="action-btn"><i class="fas fa-thumbs-up"></i> Like</button>
-          <button class="action-btn"><i class="fas fa-comment"></i> Comment</button>
-        </div>
-      </div>
-
-      <div class="post">
-        <div class="title">User Profile/ACL to Control Target Blog Audience</div>
-        <div class="actions">
-          <button class="action-btn"><i class="fas fa-thumbs-up"></i> Like</button>
-          <button class="action-btn"><i class="fas fa-comment"></i> Comment</button>
-        </div>
-      </div>
-
-
+      {{end}}
     </main>
+
   </section>
 </body>
 
