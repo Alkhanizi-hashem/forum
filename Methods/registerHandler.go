@@ -1,10 +1,19 @@
 package Methods
 
 import (
+	"fmt"
+	"html/template"
 	"net/http"
 )
 
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
+		temp, err := template.ParseFiles("html/register.html")
+		if err != nil {
+			ErrorRender(w, 500)
+		}
+		err = temp.Execute(w, nil)
+	}
 	if r.Method == http.MethodPost {
 		name := r.FormValue("name")
 		email := r.FormValue("email")
@@ -14,6 +23,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		_, err := db.Exec("INSERT INTO users (name, email, password) VALUES (?, ?, ?)", name, email, password)
 		if err != nil {
 			http.Error(w, "Error registering user", http.StatusInternalServerError)
+			fmt.Println(err)
 			return
 		}
 		http.Redirect(w, r, "/", http.StatusSeeOther)

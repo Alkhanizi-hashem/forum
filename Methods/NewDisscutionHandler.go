@@ -1,12 +1,20 @@
 package Methods
 
 import (
+	"html/template"
 	"log"
 	"net/http"
 	"strconv"
 )
 
 func NewDisscutionHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
+		temp, err := template.ParseFiles("html/newDiscussion.html")
+		if err != nil {
+			ErrorRender(w, 500)
+		}
+		err = temp.Execute(w, nil)
+	}
 	if r.Method == http.MethodPost {
 		title := r.FormValue("title")
 		content := r.FormValue("content")

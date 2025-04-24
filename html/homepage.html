@@ -21,7 +21,7 @@
       <span>{{.User.Email}}</span>
 
       {{if eq .User.Email "Guest"}}
-      <form method="POST" action="/login">
+      <form method="GET" action="/login">
         <button class="btnp">Login</button>
       </form>
       {{else}}
@@ -37,20 +37,24 @@
   <section class="discussion">
     <h1>General Discussion</h1>
     <p>Post your general discussion topics here</p>
-    <form action="/NewDisscution" method="POST">
+    <form action="/NewDisscution" method="GET">
       <button class="btn">NEW DISCUSSION</button>
     </form>
   </section>
   <section class="container">
     <aside class="sidebar">
       <h3>Categories</h3>
-      <ul class="category-list ">
-        <li class="active">All <span style="float: right">10</span></li>
-        <li> History <span style="float: right">2</span></li>
-        <li> News <span style="float: right">4</span></li>
-        <li>science <span style="float: right">2</span></li>
-      </ul>
+      <form method="GET" action="/">
+        <button type="submit" name="category" value="all">All ({{len .Posts}})</button>
+        <button type="submit" name="category" value="1">History ({{index .CategoryCounts 1}})</button>
+        <button type="submit" name="category" value="2">News ({{index .CategoryCounts 2}})</button>
+        <button type="submit" name="category" value="3">Science ({{index .CategoryCounts 3}})</button>
+        <button type="submit" name="category" value="4">Sport ({{index .CategoryCounts 4}})</button>
+        <button type="submit" name="category" value="5">Gaming ({{index .CategoryCounts 5}})</button>
+      </form>
     </aside>
+
+
 
     <main class="main">
       {{range .Posts}}
