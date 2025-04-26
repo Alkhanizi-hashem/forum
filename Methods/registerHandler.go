@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+
+	"golang.org/x/crypto/bcrypt"
 )
 
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
@@ -17,10 +19,13 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodPost {
 		name := r.FormValue("name")
 		email := r.FormValue("email")
-		password := r.FormValue("password") // Password stored as plain text
-
-		// Insert user into the database
-		_, err := db.Exec("INSERT INTO users (name, email, password) VALUES (?, ?, ?)", name, email, password)
+		password := r.FormValue("password")
+		bytes, err := bcrypt.GenerateFromPassword([]byte(password), 14)
+		if err != nil {
+			return
+		}
+		hashpass := string(bytes)
+		_, err = db.Exec("INSERT INTO users (name, email, password) VALUES (?, ?, ?)", name, email, hashpass)
 		if err != nil {
 			http.Error(w, "Error registering user", http.StatusInternalServerError)
 			fmt.Println(err)

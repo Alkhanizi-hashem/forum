@@ -64,8 +64,44 @@
         <p>{{.Content}}</p>
         <small>Posted on {{.CreatedAt}}</small>
         <div class="actions">
-          <button class="action-btn"><i class="fas fa-thumbs-up"></i> Like</button>
-          <button class="action-btn"><i class="fas fa-comment"></i> Comment</button>
+          <form method="POST" action="/reaction">
+            <input type="hidden" name="post_id" value="{{.ID}}">
+            <button type="submit" class="action-btn" name="reaction" value="like">
+              <i class="fas fa-thumbs-up"></i> Like ({{.LikeCount}})
+            </button>
+            <button type="submit" class="action-btn" name="reaction" value="dislike">
+              <i class="fas fa-thumbs-down"></i> Dislike ({{.DislikeCount}})
+            </button>
+          </form>
+          <form method="GET" action="/comment">
+            <input type="hidden" name="post_id" value="{{.ID}}">
+            <button type="submit">Add a Comment</button>
+          </form>
+
+
+
+          <div class="comments-section">
+            {{range .Comments}}
+            <div class="comment">
+              <p><strong>{{.Author}}:</strong> {{.Content}}</p>
+              <small>Posted on {{.CreatedAt}}</small>
+              <div class="actions">
+                <form method="POST" action="/comment-reaction">
+                  <input type="hidden" name="comment_id" value="{{.ID}}">
+                  <button type="submit" name="reaction" value="like">
+                    <i class="fas fa-thumbs-up"></i> Like ({{.LikeCount}})
+                  </button>
+                  <button type="submit" name="reaction" value="dislike">
+                    <i class="fas fa-thumbs-down"></i> Dislike ({{.DislikeCount}})
+                  </button>
+                </form>
+
+              </div>
+            </div>
+            {{end}}
+          </div>
+
+
         </div>
       </div>
       {{end}}

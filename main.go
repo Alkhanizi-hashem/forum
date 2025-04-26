@@ -26,6 +26,9 @@ func main() {
 	http.HandleFunc("/homepage", Methods.Homepage)
 	http.HandleFunc("/loginhandler", Methods.LoginHandler)
 	http.HandleFunc("/NewDisscution", Methods.NewDisscutionHandler)
+	http.HandleFunc("/comment", Methods.CommentHandler)
+	http.HandleFunc("/reaction", Methods.ReactionHandler)
+	http.HandleFunc("/comment-reaction", Methods.CommentReactionHandler)
 	http.HandleFunc("/logout", Methods.LogoutHandler)
 
 	http.Handle("/style/", http.StripPrefix("/style/", http.FileServer(http.Dir("style"))))

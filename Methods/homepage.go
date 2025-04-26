@@ -9,7 +9,14 @@ import (
 	"strconv"
 )
 
+var db *sql.DB
+
 func Homepage(w http.ResponseWriter, r *http.Request) {
+	temp, err := template.ParseFiles("html/homepage.html")
+	if err != nil {
+		ErrorRender(w, 500)
+		return
+	}
 	email := "Guest"
 	userId := "0"
 	name := "Guest"
@@ -33,7 +40,14 @@ func Homepage(w http.ResponseWriter, r *http.Request) {
 
 	categoryID := r.URL.Query().Get("category")
 
-	query := "SELECT p.id, p.title, p.content, p.category_id, u.name AS author, p.created_at FROM posts p JOIN users u ON p.user_id = u.id"
+	query := `
+    SELECT p.id, p.title, p.content, p.category_id, u.name AS author, p.created_at,
+    COALESCE((SELECT COUNT(*) FROM likes WHERE post_id = p.id AND reaction = 'like'), 0) AS like_count,
+    COALESCE((SELECT COUNT(*) FROM likes WHERE post_id = p.id AND reaction = 'dislike'), 0) AS dislike_count
+    FROM posts p
+    JOIN users u ON p.user_id = u.id
+	`
+
 	if categoryID != "" && categoryID != "all" {
 		query += " WHERE p.category_id = ? ORDER BY p.created_at DESC"
 		rows, err = db.Query(query, categoryID)
@@ -52,17 +66,42 @@ func Homepage(w http.ResponseWriter, r *http.Request) {
 	var posts []Static.Post
 	for rows.Next() {
 		var post Static.Post
-		err = rows.Scan(&post.ID, &post.Title, &post.Content, &post.CatagoryID, &post.Author, &post.CreatedAt)
+		err = rows.Scan(&post.ID, &post.Title, &post.Content, &post.CategoryID, &post.Author, &post.CreatedAt, &post.LikeCount, &post.DislikeCount)
 		if err != nil {
 			fmt.Println("Error scanning post:", err)
 			continue
 		}
-		posts = append(posts, post)
-	}
 
-	temp, err := template.ParseFiles("html/homepage.html")
-	if err != nil {
-		ErrorRender(w, 500)
+		// Fetch comments for each post
+		commentsRows, err := db.Query(`
+        SELECT c.id, c.content, u.name AS author, c.created_at,
+        COALESCE((SELECT COUNT(*) FROM comment_likes WHERE comment_id = c.id AND reaction = 'like'), 0) AS like_count,
+        COALESCE((SELECT COUNT(*) FROM comment_likes WHERE comment_id = c.id AND reaction = 'dislike'), 0) AS dislike_count
+        FROM comments c
+        JOIN users u ON c.user_id = u.id
+        WHERE c.post_id = ?
+        ORDER BY c.created_at ASC
+    `, post.ID)
+
+		if err != nil {
+			fmt.Println("Error fetching comments:", err)
+			continue
+		}
+		defer commentsRows.Close()
+
+		var comments []Static.Comment
+		for commentsRows.Next() {
+			var comment Static.Comment
+			err = commentsRows.Scan(&comment.ID, &comment.Content, &comment.Author, &comment.CreatedAt, &comment.LikeCount, &comment.DislikeCount)
+			if err != nil {
+				fmt.Println("Error scanning comment:", err)
+				continue
+			}
+			comments = append(comments, comment)
+		}
+
+		post.Comments = comments // Attach comments to post
+		posts = append(posts, post)
 	}
 
 	categoryCounts := getCategoryCounts()
@@ -73,7 +112,7 @@ func Homepage(w http.ResponseWriter, r *http.Request) {
 		CategoryCounts map[int]int
 	}{
 		User:           Static.User{ID: userId, Email: email, Name: name},
-		Posts:          posts,
+		Posts:          posts, // Now includes comments inside posts
 		CategoryCounts: categoryCounts,
 	}
 

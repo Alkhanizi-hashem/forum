@@ -3,21 +3,24 @@ package Static
 import "database/sql"
 
 type Post struct {
-	ID         int
-	Title      string
-	Content    string
-	Author     string
-	CreatedAt  string
-	CatagoryID int
-	Comments   []Comment
+	ID           int
+	Title        string
+	Content      string
+	Author       string
+	CategoryID   int
+	CreatedAt    string
+	LikeCount    int
+	DislikeCount int
+	Comments     []Comment // Add comments here
 }
 
 type Comment struct {
-	ID       int
-	Content  string
-	Author   string
-	Likes    int
-	Dislikes int
+	ID           int
+	Content      string
+	Author       string
+	LikeCount    int
+	DislikeCount int
+	CreatedAt    string
 }
 
 type User struct {
