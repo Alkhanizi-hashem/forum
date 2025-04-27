@@ -7,10 +7,10 @@
   <title>Web Forum</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="../style/homePageStyle.css" />
-
 </head>
 
 <body>
+
   <header>
     <div class="logo">WEB<span>FORUM</span></div>
     <input type="text" placeholder="Search for ..." class="search-box">
@@ -30,31 +30,32 @@
       </form>
       {{end}}
     </div>
-
-
   </header>
 
   <section class="discussion">
-    <h1>General Discussion</h1>
-    <p>Post your general discussion topics here</p>
-    <form action="/NewDisscution" method="GET">
-      <button class="btn">NEW DISCUSSION</button>
-    </form>
+    <div class="hero">
+      <h1>General Discussion</h1>
+      <p>Post your general discussion topics here</p>
+      <form action="/NewDisscution" method="GET">
+        <button class="btn">NEW DISCUSSION</button>
+      </form>
+    </div>
   </section>
+
   <section class="container">
     <aside class="sidebar">
       <h3>Categories</h3>
       <form method="GET" action="/">
-        <button type="submit" name="category" value="all">All ({{len .Posts}})</button>
-        <button type="submit" name="category" value="1">History ({{index .CategoryCounts 1}})</button>
-        <button type="submit" name="category" value="2">News ({{index .CategoryCounts 2}})</button>
-        <button type="submit" name="category" value="3">Science ({{index .CategoryCounts 3}})</button>
-        <button type="submit" name="category" value="4">Sport ({{index .CategoryCounts 4}})</button>
-        <button type="submit" name="category" value="5">Gaming ({{index .CategoryCounts 5}})</button>
+        <ul id="categorylist">
+          <li><button type="submit" name="category" value="all">All ({{len .Posts}})</button></li>
+          <li><button type="submit" name="category" value="1">History ({{index .CategoryCounts 1}})</button></li>
+          <li><button type="submit" name="category" value="2">News ({{index .CategoryCounts 2}})</button></li>
+          <li><button type="submit" name="category" value="3">Science ({{index .CategoryCounts 3}})</button></li>
+          <li><button type="submit" name="category" value="4">Sport ({{index .CategoryCounts 4}})</button></li>
+          <li><button type="submit" name="category" value="5">Gaming ({{index .CategoryCounts 5}})</button></li>
+        </ul>
       </form>
     </aside>
-
-
 
     <main class="main">
       {{range .Posts}}
@@ -73,14 +74,15 @@
               <i class="fas fa-thumbs-down"></i> Dislike ({{.DislikeCount}})
             </button>
           </form>
+          
           <form method="GET" action="/comment">
             <input type="hidden" name="post_id" value="{{.ID}}">
             <button type="submit">Add a Comment</button>
           </form>
 
-
-
           <div class="comments-section">
+            <h3 class="comments-title">Comments</h3>  <!-- ✅ Add this title -->
+          
             {{range .Comments}}
             <div class="comment">
               <p><strong>{{.Author}}:</strong> {{.Content}}</p>
@@ -95,19 +97,18 @@
                     <i class="fas fa-thumbs-down"></i> Dislike ({{.DislikeCount}})
                   </button>
                 </form>
-
               </div>
             </div>
             {{end}}
           </div>
-
-
+          
         </div>
       </div>
       {{end}}
     </main>
 
   </section>
+
 </body>
 
 </html>

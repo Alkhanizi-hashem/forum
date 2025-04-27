@@ -4,19 +4,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../style/newDiscussion.css" />
-
-    <title>Comment</title>
+    <title>New Comment</title>
+    <link rel="stylesheet" href="../style/newDiscussion.css"> <!-- Same CSS as Discussion -->
 </head>
 
 <body>
-    <div class="Comment-container ">
-        <h2>New Comment</h2>
-        <form method="POST" action="/comment">
+
+<main class="discussion-page">
+    <div class="discussion-container">
+        <h2>Write a Comment</h2>
+
+        <form method="POST" action="/comment" class="discussion-form">
             <input type="hidden" name="post_id" value="{{.PostID}}">
-            <textarea name="content" placeholder="Write a comment..." required></textarea>
-            <button type="submit">Post Comment</button>
+
+            <textarea name="content" placeholder="Write your comment here..." rows="5" required></textarea>
+
+            <button type="submit" class="submit-button">Post Comment</button>
         </form>
+    </div>
+</main>
 
 </body>
 

@@ -4,39 +4,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../style/newDiscussion.css" />
-
-    <title>newdiscussion</title>
+    <title>Create New Discussion</title>
+    <link rel="stylesheet" href="../style/newDiscussion.css">
 </head>
 
 <body>
-    <div class="disecustion-container ">
-        <h2>New Discussion</h2>
-        <form method="POST" action="/NewDisscution">
-            <input type="text" name="title" placeholder="Title" required> <!-- Fixed name typo -->
-            <textarea name="content" placeholder="Content" required></textarea>
-            <!-- Textarea for better content input -->
-
-            <label>Select a category:</label><br>
-            <input type="radio" id="history" name="category" value="1" required>
-            <label for="history">History</label><br>
-
-            <input type="radio" id="news" name="category" value="2" required>
-            <label for="news">News</label><br>
-
-            <input type="radio" id="science" name="category" value="3" required>
-            <label for="science">Science</label><br>
-
-            <input type="radio" id="sport" name="category" value="4" required>
-            <label for="sport">Sport</label><br>
-
-            <input type="radio" id="gaming" name="category" value="5" required>
-            <label for="gaming">Gaming</label><br>
-
-            <button type="submit" name="Register">Post it!</button>
-        </form>
-
-
-</body>
+    <main class="discussion-page">
+        <div class="discussion-container">
+            <h2>Create a New Discussion</h2>
+    
+            <form method="POST" action="/NewDisscution" class="discussion-form">
+                <input type="text" name="title" placeholder="Discussion Title..." required>
+    
+                <textarea name="content" placeholder="Write your content here..." rows="6" required></textarea>
+    
+                <label class="category-label">Choose a Category:</label>
+                <div class="category-options">
+                    <label><input type="radio" name="category" value="1" required> History</label>
+                    <label><input type="radio" name="category" value="2" required> News</label>
+                    <label><input type="radio" name="category" value="3" required> Science</label>
+                    <label><input type="radio" name="category" value="4" required> Sport</label>
+                    <label><input type="radio" name="category" value="5" required> Gaming</label>
+                </div>
+    
+                <button type="submit" class="submit-button">Post Discussion</button>
+            </form>
+        </div>
+    </main>
+    </body>
+    
 
 </html>
