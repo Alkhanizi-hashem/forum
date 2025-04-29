@@ -3,8 +3,6 @@ package Methods
 import (
 	"database/sql"
 	"fmt"
-	"html/template"
-	"net/http"
 	"os"
 )
 
@@ -40,31 +38,6 @@ func SaveTableSchemasToFile(dbPath, outputFile string) error {
 
 	return nil
 }
-
-func path(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path != "/" && r.URL.Path != "/login" {
-		ErrorRender(w, 404)
-		return
-	}
-	Homepage(w, r)
-}
-func login(w http.ResponseWriter, r *http.Request) {
-	temp, err := template.ParseFiles("html/login.html")
-	if err != nil {
-		ErrorRender(w, 500)
-		return
-	}
-	temp.Execute(w, 1)
-}
-func register(w http.ResponseWriter, r *http.Request) {
-	temp, err := template.ParseFiles("html/register.html")
-	if err != nil {
-		ErrorRender(w, 500)
-		return
-	}
-	temp.Execute(w, 1)
-}
-
 func InspectDatabase(dbPath string) error {
 	db, err := sql.Open("sqlite3", dbPath)
 	if err != nil {

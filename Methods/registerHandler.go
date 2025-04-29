@@ -12,7 +12,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
 		temp, err := template.ParseFiles("html/register.html")
 		if err != nil {
-			ErrorRender(w, 500)
+			ErrorRender(w, 500,"File not found")
 		}
 		err = temp.Execute(w, nil)
 	}
@@ -20,6 +20,15 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		name := r.FormValue("name")
 		email := r.FormValue("email")
 		password := r.FormValue("password")
+
+		fmt.Println("Name:", name)
+		fmt.Println("Email:", email)
+		fmt.Println("Password:", password)
+
+		if !CheckPrintable(name) || !CheckPrintable(email) || !CheckPrintable(password) {
+			ErrorRender(w, 400,"Invalid Character detected.")
+			return
+		}
 		bytes, err := bcrypt.GenerateFromPassword([]byte(password), 14)
 		if err != nil {
 			return

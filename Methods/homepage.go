@@ -15,7 +15,7 @@ var db *sql.DB
 func Homepage(w http.ResponseWriter, r *http.Request) {
 	temp, err := template.ParseFiles("html/homepage.html")
 	if err != nil {
-		ErrorRender(w, 500)
+		ErrorRender(w, 500, "")
 		return
 	}
 

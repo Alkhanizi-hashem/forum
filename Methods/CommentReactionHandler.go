@@ -10,19 +10,19 @@ func CommentReactionHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodPost {
 		cookie, err := r.Cookie("user")
 		if err != nil {
-			http.Error(w, "User not logged in", http.StatusUnauthorized)
+			ErrorRender(w, 400, "User not logged in.")
 			return
 		}
 		userID, err := strconv.Atoi(cookie.Value)
 		if err != nil {
-			http.Error(w, "Invalid user ID", http.StatusBadRequest)
+			ErrorRender(w, 400, "invalid User ID.")
 			return
 		}
 
 		commentIDStr := r.FormValue("comment_id")
 		commentID, err := strconv.Atoi(commentIDStr)
 		if err != nil {
-			http.Error(w, "Invalid comment ID", http.StatusBadRequest)
+			ErrorRender(w, 400, "invalid comment ID")
 			return
 		}
 
@@ -41,7 +41,7 @@ func CommentReactionHandler(w http.ResponseWriter, r *http.Request) {
 		}
 
 		if err != nil {
-			http.Error(w, "Failed to process reaction", http.StatusInternalServerError)
+			ErrorRender(w, 500, "Failed to process reaction")
 			return
 		}
 
@@ -49,11 +49,13 @@ func CommentReactionHandler(w http.ResponseWriter, r *http.Request) {
 		var postID int
 		err = db.QueryRow("SELECT post_id FROM comments WHERE id = ?", commentID).Scan(&postID)
 		if err != nil {
-			http.Error(w, "Failed to retrieve post ID", http.StatusInternalServerError)
+			ErrorRender(w, 500, "Failed to get Post ID")
 			return
 		}
 
 		// Redirect to the correct post's comment section
 		http.Redirect(w, r, r.Header.Get("Referer"), http.StatusSeeOther)
+	} else {
+		ErrorRender(w, 404, "Invalid user")
 	}
 }

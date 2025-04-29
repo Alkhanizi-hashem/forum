@@ -10,19 +10,19 @@ func ReactionHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodPost {
 		cookie, err := r.Cookie("user")
 		if err != nil {
-			http.Error(w, "User not logged in", http.StatusUnauthorized)
+			ErrorRender(w, 400, "User not logged in.")
 			return
 		}
 		userID, err := strconv.Atoi(cookie.Value)
 		if err != nil {
-			http.Error(w, "Invalid user ID", http.StatusBadRequest)
+			ErrorRender(w, 500, "Invalid User ID.")
 			return
 		}
 
 		postIDStr := r.FormValue("post_id")
 		postID, err := strconv.Atoi(postIDStr)
 		if err != nil {
-			http.Error(w, "Invalid post ID", http.StatusBadRequest)
+			ErrorRender(w, 500, "Invalid Post ID.")
 			return
 		}
 
@@ -41,10 +41,12 @@ func ReactionHandler(w http.ResponseWriter, r *http.Request) {
 		}
 
 		if err != nil {
-			http.Error(w, "Failed to process reaction", http.StatusInternalServerError)
+			ErrorRender(w, 500, "failed to process Reaction")
 			return
 		}
 
 		http.Redirect(w, r, "/homepage", http.StatusSeeOther)
+	} else {
+		ErrorRender(w, 404, "Invalid user")
 	}
 }

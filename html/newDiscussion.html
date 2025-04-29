@@ -12,26 +12,27 @@
     <main class="discussion-page">
         <div class="discussion-container">
             <h2>Create a New Discussion</h2>
-    
+
             <form method="POST" action="/NewDisscution" class="discussion-form">
                 <input type="text" name="title" placeholder="Discussion Title..." required>
-    
+
                 <textarea name="content" placeholder="Write your content here..." rows="6" required></textarea>
-    
+
                 <label class="category-label">Choose a Category:</label>
                 <div class="category-options">
-                    <label><input type="radio" name="category" value="1" required> History</label>
-                    <label><input type="radio" name="category" value="2" required> News</label>
-                    <label><input type="radio" name="category" value="3" required> Science</label>
-                    <label><input type="radio" name="category" value="4" required> Sport</label>
-                    <label><input type="radio" name="category" value="5" required> Gaming</label>
+                    <select name="category">
+                        {{range .}}
+                        <option value="{{.ID}}">{{.Name}}</option>
+                        {{end}}
+                    </select>
+
                 </div>
-    
+
                 <button type="submit" class="submit-button">Post Discussion</button>
             </form>
         </div>
     </main>
-    </body>
-    
+</body>
+
 
 </html>

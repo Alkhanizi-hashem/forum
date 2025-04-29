@@ -4,16 +4,24 @@
   padding: 0;
   box-sizing: border-box;
 }
+:root {
+  --bg-dark: #12141e;
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --accent: #00bcd4;
+  --btn-primary: #6c63ff;
+  --btn-hover: #5340b1;
+  --text-color: #ffffff;
+  --text-muted: #aaaaaa;
+}
 
 body {
   font-family: 'Poppins', sans-serif;
-  background-color: #121212; /* dark dark */
-  color: #e0e0e0; /* soft white */
+  background: radial-gradient(circle at center, #1d2031 0%, #12141e 100%);
+  color: #e0e0e0; 
 }
 
-/* Header */
 header {
-  background: linear-gradient(135deg, #1e3c72, #2a5298); /* dark blue gradient */
+  background: linear-gradient(135deg, #1e3c72, #2a5298); 
   color: white;
   padding: 15px 30px;
   display: flex;
@@ -69,18 +77,16 @@ header {
 .discussion {
   margin: 0;
   padding: 50px 20px;
-  background: linear-gradient(135deg, #333333, #222222);
+  background: var(--glass-bg);
   text-align: center;
   color: white;
-  border-bottom-left-radius: 50px;
-  border-bottom-right-radius: 50px;
-  box-shadow: 0px 8px 25px rgba(0,0,0,0.4);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
 }
 
 .discussion h1 {
   font-size: 3rem;
   margin-bottom: 15px;
-  color: #00bcd4;
+  color:white;
 }
 
 .discussion p {
@@ -106,15 +112,14 @@ header {
   transform: scale(1.05);
 }
 
-/* Main Container */
 .container {
   display: flex;
   margin: 40px;
 }
 
-/* Sidebar */
 .sidebar {
-  background-color: #1f1f1f;
+  background: var(--glass-bg);
+
   padding: 20px;
   border-radius: 20px;
   width: 250px;
@@ -125,7 +130,7 @@ header {
 .sidebar h3 {
   margin-bottom: 20px;
   font-size: 1.6rem;
-  color: #00bcd4;
+  color: white;
 }
 
 #categorylist {
@@ -138,7 +143,8 @@ header {
 
 #categorylist button {
   width: 100%;
-  background-color: #3949ab;
+  background-color: #00bcd4;
+
   color: white;
   border: none;
   padding: 12px 20px;
@@ -150,16 +156,15 @@ header {
 }
 
 #categorylist button:hover {
-  background-color: #5c6bc0;
+  background-color: #0097a7;
 }
 
-/* Main Posts */
 .main {
   flex: 1;
 }
 
 .post {
-  background: #1f1f1f;
+  background: var(--glass-bg);
   padding: 30px;
   margin-bottom: 30px;
   border-radius: 20px;
@@ -173,7 +178,7 @@ header {
 
 .title {
   font-size: 2rem;
-  color: #00bcd4;
+  color: white;
   margin-bottom: 15px;
   font-weight: bold;
 }
@@ -196,11 +201,12 @@ header {
 
 form[action="/reaction"] button[name="reaction"][value="like"],
 form[action="/reaction"] button[name="reaction"][value="dislike"] {
-  padding: 10px 20px;
-  font-size: 1rem;
+  padding: 5px 10px;
+  font-size: 0.7rem;
   font-weight: bold;
-  border-radius: 12px;
+  border-radius: 6px;
   margin-right: 12px;
+  margin-bottom: 10px;
   cursor: pointer;
   transition: background-color 0.3s ease, transform 0.2s ease;
 }
@@ -216,7 +222,7 @@ form[action="/reaction"] button[name="reaction"][value="like"]:hover {
 }
 
 form[action="/reaction"] button[name="reaction"][value="dislike"] {
-  background-color: #303f68;
+  background-color: #7d2e2e;
   color: white;
 }
 
@@ -234,7 +240,7 @@ form[action="/reaction"] button[name="reaction"][value="dislike"]:hover {
 
 .comments-title {
   font-size: 1.5rem;
-  color: #00bcd4;
+  color: #888;
   margin-bottom: 20px;
 }
 
@@ -258,11 +264,12 @@ form[action="/reaction"] button[name="reaction"][value="dislike"]:hover {
 /* Comment Reactions */
 form[action="/comment-reaction"] button[name="reaction"][value="like"],
 form[action="/comment-reaction"] button[name="reaction"][value="dislike"] {
-  padding: 6px 12px;
-  font-size: 0.9rem;
-  border-radius: 10px;
-  margin-right: 8px;
-  margin-top: 8px;
+  padding: 5px 10px;
+  font-size: 0.7rem;
+  font-weight: bold;
+  border-radius: 6px;
+  margin-right: 12px;
+  margin-bottom: 10px;
   cursor: pointer;
   transition: background-color 0.3s ease, transform 0.2s ease;
 }
@@ -278,7 +285,7 @@ form[action="/comment-reaction"] button[name="reaction"][value="like"]:hover {
 }
 
 form[action="/comment-reaction"] button[name="reaction"][value="dislike"] {
-  background-color: #303f68;
+  background-color: #7d2e2e;
   color: white;
 }
 

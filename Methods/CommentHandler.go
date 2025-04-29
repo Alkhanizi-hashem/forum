@@ -8,11 +8,10 @@ import (
 
 func CommentHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
-		// Retrieve post ID from query parameters
 		postIDStr := r.URL.Query().Get("post_id")
 		postID, err := strconv.Atoi(postIDStr)
 		if err != nil {
-			http.Error(w, "Invalid post ID", http.StatusBadRequest)
+			ErrorRender(w,400,"invalid post id")
 			return
 		}
 
@@ -51,42 +50,46 @@ func CommentHandler(w http.ResponseWriter, r *http.Request) {
 		postIDStr := r.FormValue("post_id")
 		cookie, err := r.Cookie("user")
 		if err != nil {
-			http.Error(w, "User not logged in", http.StatusUnauthorized)
+			ErrorRender(w, 400, "User not logged in.")
 			return
 		}
 		userID, err := strconv.Atoi(cookie.Value)
 		userIDStr := cookie.Value
 		if err != nil {
-			http.Error(w, "Invalid user ID", http.StatusBadRequest)
+			ErrorRender(w, 400, "Invalid user id")
 			return
 		}
 		content := r.FormValue("content")
-
+		if !CheckPrintable(content) {
+			ErrorRender(w, 400, "Invalid character detected.")
+		}
 		if postIDStr == "" || userIDStr == "" || content == "" {
-			http.Error(w, "Missing required fields", http.StatusBadRequest)
+			ErrorRender(w, 400, "Invalid or empty cookie field/s.")
 			return
 		}
 
 		postID, err := strconv.Atoi(postIDStr)
 		if err != nil {
-			http.Error(w, "Invalid post ID format", http.StatusBadRequest)
+			ErrorRender(w, 400, "Invalid Post ID format.")
 			return
 		}
 
 		userID, err = strconv.Atoi(userIDStr)
 		if err != nil {
-			http.Error(w, "Invalid user ID format", http.StatusBadRequest)
+			ErrorRender(w, 400, "Invalid User ID format.")
 			return
 		}
 
 		// Insert comment into the database
 		_, err = db.Exec("INSERT INTO comments (user_id, post_id, content) VALUES (?, ?, ?)", userID, postID, content)
 		if err != nil {
-			http.Error(w, "Failed to submit comment", http.StatusInternalServerError)
+			ErrorRender(w, 500, "Faild to insert into database.")
 			return
 		}
 
 		// Redirect back to the comment section of the post
 		http.Redirect(w, r, "/homepage", http.StatusSeeOther)
+	}else {
+		ErrorRender(w, 404, "Invalid user")
 	}
 }

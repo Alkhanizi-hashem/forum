@@ -13,10 +13,9 @@
 
   <header>
     <div class="logo">WEB<span>FORUM</span></div>
-    <input type="text" placeholder="Search for ..." class="search-box">
+    
 
     <div class="profile">
-      <i class="fas fa-bell"></i>
       <img src="https://i.pravatar.cc/30" alt="avatar" style="border-radius: 50%">
       <span>{{.User.Email}}</span>
 
@@ -47,7 +46,7 @@
       <h3>Categories</h3>
       <form method="GET" action="/">
         <ul id="categorylist">
-          <li><button type="submit" name="category" value="all">All ({{len .Posts}})</button></li>
+          <li><button type="submit" name="category" value="all">All ({{index .CategoryCounts 0}})</button></li>
           <li><button type="submit" name="category" value="1">History ({{index .CategoryCounts 1}})</button></li>
           <li><button type="submit" name="category" value="2">News ({{index .CategoryCounts 2}})</button></li>
           <li><button type="submit" name="category" value="3">Science ({{index .CategoryCounts 3}})</button></li>
@@ -74,15 +73,15 @@
               <i class="fas fa-thumbs-down"></i> Dislike ({{.DislikeCount}})
             </button>
           </form>
-          
+
           <form method="GET" action="/comment">
             <input type="hidden" name="post_id" value="{{.ID}}">
             <button type="submit">Add a Comment</button>
           </form>
 
           <div class="comments-section">
-            <h3 class="comments-title">Comments</h3>  <!-- ✅ Add this title -->
-          
+            <h3 class="comments-title">Comments</h3> 
+
             {{range .Comments}}
             <div class="comment">
               <p><strong>{{.Author}}:</strong> {{.Content}}</p>
@@ -101,7 +100,7 @@
             </div>
             {{end}}
           </div>
-          
+
         </div>
       </div>
       {{end}}

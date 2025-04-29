@@ -10,10 +10,10 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
 		temp, err := template.ParseFiles("html/login.html")
 		if err != nil {
-			ErrorRender(w, 500)
+			ErrorRender(w, 500, "")
 			return
 		}
-		temp.Execute(w, nil) 
+		temp.Execute(w, nil)
 		return
 	}
 
@@ -28,7 +28,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		err := row.Scan(&userID, &storedPassword)
 
 		if err != nil || password != storedPassword {
-			http.Error(w, "Invalid email or password", http.StatusUnauthorized)
+			ErrorRender(w, 400, "Invalid Email or Password")
 			return
 		}
 

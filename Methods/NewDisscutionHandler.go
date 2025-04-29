@@ -11,38 +11,85 @@ func NewDisscutionHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
 		temp, err := template.ParseFiles("html/newDiscussion.html")
 		if err != nil {
-			ErrorRender(w, 500)
+			ErrorRender(w, 500, "")
 		}
-		err = temp.Execute(w, nil)
+		cookie, err := r.Cookie("user")
+		cookie = cookie
+		if err != nil {
+			ErrorRender(w, 400, "User not logged in.")
+			return
+		}
+		rows, err := db.Query("SELECT id, name FROM categories")
+		if err != nil {
+			ErrorRender(w, 500, "Failed to load categories.")
+			return
+		}
+		defer rows.Close()
+
+		type Category struct {
+			ID   int
+			Name string
+		}
+		var categories []Category
+		for rows.Next() {
+			var cat Category
+			if err := rows.Scan(&cat.ID, &cat.Name); err != nil {
+				continue
+			}
+			categories = append(categories, cat)
+		}
+
+		temp.Execute(w, categories)
+
 	}
 	if r.Method == http.MethodPost {
 		title := r.FormValue("title")
 		content := r.FormValue("content")
-		category := r.FormValue("category") // Fixed name typo
+		categoryStr := r.FormValue("category")
 
-		// Retrieve user ID from cookie
+		if !CheckPrintable(title) || !CheckPrintable(content) {
+			ErrorRender(w, 400, "Invalid character detected.")
+			return
+		}
+
+		// Validate category ID
+		categoryID, err := strconv.Atoi(categoryStr)
+		if err != nil {
+			ErrorRender(w, 400, "Invalid category ID format.")
+			return
+		}
+		var exists int
+		err = db.QueryRow("SELECT COUNT(*) FROM categories WHERE id = ?", categoryID).Scan(&exists)
+		if err != nil || exists == 0 {
+			ErrorRender(w, 400, "Selected category does not exist.")
+			return
+		}
+
+		// Get user ID
 		cookie, err := r.Cookie("user")
+		if err != nil || cookie.Value == "" {
+			ErrorRender(w, 400, "User not logged in.")
+			return
+		}
+		userID, err := strconv.Atoi(cookie.Value)
 		if err != nil {
-			http.Error(w, "User not logged in", http.StatusUnauthorized)
+			ErrorRender(w, 500, "Invalid User ID.")
 			return
 		}
 
-		userid := cookie.Value
-		id, err := strconv.Atoi(userid)
-		if err != nil {
-			http.Error(w, "Invalid user ID", http.StatusInternalServerError)
-			return
-		}
+		// Insert into database
+		_, err = db.Exec(`
+			INSERT INTO posts (user_id, category_id, title, content, created_at)
+			VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+		`, userID, categoryID, title, content)
 
-		// Insert post into database
-		_, err = db.Exec("INSERT INTO posts (user_id, category_id, title, content, created_at) VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)", id, category, title, content)
 		if err != nil {
 			log.Println("Database insert error:", err)
-			http.Error(w, "Failed to save post", http.StatusInternalServerError)
+			ErrorRender(w, 500, "Failed to save post.")
 			return
 		}
 
-		// Redirect to homepage
 		http.Redirect(w, r, "/homepage", http.StatusSeeOther)
-	}
+		return
+	} 
 }

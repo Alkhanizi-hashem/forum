@@ -1,7 +1,6 @@
 package Methods
 
 import (
-	"fmt"
 	"net/http"
 )
 
@@ -16,10 +15,9 @@ func Path(w http.ResponseWriter, r *http.Request) {
 		r.URL.Path != "/reaction" &&
 		r.URL.Path != "/comment-reaction" &&
 		r.URL.Path != "/logout" {
-		ErrorRender(w, 404) 
+		ErrorRender(w, 404, "")
 		return
 	} else {
-		fmt.Print(123131313123)
 		Homepage(w, r)
 	}
 }

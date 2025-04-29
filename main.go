@@ -33,7 +33,7 @@ func main() {
 
 	http.Handle("/style/", http.StripPrefix("/style/", http.FileServer(http.Dir("style"))))
 
-	port := 8080
+	port := 8082
 	p := strconv.Itoa(port)
 	fmt.Printf("server started on port %s"+"\n"+"http://localhost:%s"+"\n", p, p)
 	err = http.ListenAndServe(":"+fmt.Sprint(port), nil)
