@@ -91,11 +91,17 @@ textarea:focus {
 .category-options {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    align-items: flex-start;
-    margin-top: 10px;
+    gap: 8px;
+    padding: 10px;
 }
 
+.category-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    color: white;
+}
 .category-options input[type="radio"] {
     appearance: none;
     -webkit-appearance: none;

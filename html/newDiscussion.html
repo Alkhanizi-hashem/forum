@@ -20,13 +20,14 @@
 
                 <label class="category-label">Choose a Category:</label>
                 <div class="category-options">
-                    <select name="category">
-                        {{range .}}
-                        <option value="{{.ID}}">{{.Name}}</option>
-                        {{end}}
-                    </select>
-
+                    {{range .}}
+                    <label class="category-checkbox">
+                        <input type="checkbox" name="category" value="{{.ID}}">
+                        {{.Name}}
+                    </label>
+                    {{end}}
                 </div>
+                
 
                 <button type="submit" class="submit-button">Post Discussion</button>
             </form>
