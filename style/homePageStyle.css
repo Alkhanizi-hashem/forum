@@ -245,7 +245,7 @@ form[action="/reaction"] button[name="reaction"][value="dislike"]:hover {
 }
 
 .comment {
-  background-color: #2c2c2c;
+
   padding: 15px;
   margin-bottom: 20px;
   border-radius: 15px;
