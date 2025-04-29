@@ -25,7 +25,6 @@ body {
     padding: 40px;
 }
 
-/* Main container */
 main.discussion-page {
     width: 100%;
     display: flex;
@@ -48,17 +47,15 @@ main.discussion-page {
 .discussion-container h2 {
     margin-bottom: 25px;
     font-size: 2.4rem;
-    color: var(--accent);
+    color: white;
 }
 
-/* Form inside */
 form.discussion-form {
     display: flex;
     flex-direction: column;
     gap: 20px;
 }
 
-/* Text inputs and textarea - Beautiful Glass Inputs */
 input[type="text"],
 textarea {
     width: 100%;
@@ -83,10 +80,10 @@ textarea:focus {
     border: 2px solid var(--accent);
 }
 
-/* Categories - Modern Radio Buttons */
+
 .category-label {
     font-size: 1.2rem;
-    color: var(--accent);
+    color: white;
     margin-bottom: 10px;
     text-align: left;
 }
@@ -99,7 +96,6 @@ textarea:focus {
     margin-top: 10px;
 }
 
-/* Hide native radio */
 .category-options input[type="radio"] {
     appearance: none;
     -webkit-appearance: none;
