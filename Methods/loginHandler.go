@@ -1,10 +1,20 @@
 package Methods
 
 import (
-	"fmt"
+	"crypto/rand"
+	"encoding/hex"
 	"html/template"
 	"net/http"
+
+	"golang.org/x/crypto/bcrypt"
 )
+
+// Generate a new session token
+func generateSessionToken() string {
+	token := make([]byte, 16)
+	rand.Read(token)
+	return hex.EncodeToString(token)
+}
 
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
@@ -21,23 +31,40 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		email := r.FormValue("email")
 		password := r.FormValue("password")
 
-		// Query stored password from database
+		// Query stored hashed password & session token
 		row := db.QueryRow("SELECT id, password FROM users WHERE email = ?", email)
 		var userID int
-		var storedPassword string
-		err := row.Scan(&userID, &storedPassword)
+		var hashedPassword string
+		err := row.Scan(&userID, &hashedPassword)
 
-		if err != nil || password != storedPassword {
+		if err != nil {
 			ErrorRender(w, 400, "Invalid Email or Password")
 			return
 		}
 
-		// Set login cookie
+		// Compare hashed password
+		err = bcrypt.CompareHashAndPassword([]byte(hashedPassword), []byte(password))
+		if err != nil {
+			ErrorRender(w, 400, "Invalid Email or Password")
+			return
+		}
+
+		// Generate a new session token (invalidates old session)
+		newSessionToken := generateSessionToken()
+
+		// Store the new session token in the database
+		_, err = db.Exec("UPDATE users SET session_token = ? WHERE id = ?", newSessionToken, userID)
+		if err != nil {
+			ErrorRender(w, 500, "Failed to set session token")
+			return
+		}
+
+		// Set cookie with new session token
 		http.SetCookie(w, &http.Cookie{
-			Name:   "user",
-			Value:  fmt.Sprintf("%d", userID),
+			Name:   "session",
+			Value:  newSessionToken,
 			Path:   "/",
-			MaxAge: 3600, // Cookie expires in 1 hour
+			MaxAge: 3600,
 		})
 
 		http.Redirect(w, r, "/homepage", http.StatusSeeOther)

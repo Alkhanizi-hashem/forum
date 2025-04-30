@@ -4,7 +4,7 @@ CREATE TABLE users (
         name TEXT,
         email TEXT UNIQUE,
         password TEXT
-    );
+    , session_token TEXT);
 
 -- Table: categories
 CREATE TABLE categories (

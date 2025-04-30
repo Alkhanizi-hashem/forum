@@ -157,7 +157,6 @@ func Homepage(w http.ResponseWriter, r *http.Request) {
 		posts = append(posts, post)
 	}
 
-
 	data := struct {
 		User           Static.User
 		Posts          []Static.Post
@@ -170,6 +169,17 @@ func Homepage(w http.ResponseWriter, r *http.Request) {
 		ActiveFilters:  activeFilters,
 		ActiveCategory: categoryID,
 	}
-
+	// authenticated, userID := IsAuthenticated(r)
+	// if !authenticated {
+	// 	http.SetCookie(w, &http.Cookie{
+	// 		Name:   "session",
+	// 		Value:  "",
+	// 		Path:   "/",
+	// 		MaxAge: -1, // Clear cookie
+	// 	})
+	// 	http.Redirect(w, r, "/homepage", http.StatusSeeOther)
+	// 	return
+	// }
+	// userID = userID
 	temp.Execute(w, data)
 }
