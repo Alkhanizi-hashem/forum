@@ -7,7 +7,7 @@ type Post struct {
 	Title        string
 	Content      string
 	Author       string
-	CategoryID   int
+	CategoryID   []string
 	CreatedAt    string
 	LikeCount    int
 	DislikeCount int

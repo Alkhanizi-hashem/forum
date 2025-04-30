@@ -15,22 +15,22 @@
 
             <form method="POST" action="/NewDisscution" class="discussion-form">
                 <input type="text" name="title" placeholder="Discussion Title..." required>
-
+            
                 <textarea name="content" placeholder="Write your content here..." rows="6" required></textarea>
-
+            
                 <label class="category-label">Choose a Category:</label>
                 <div class="category-options">
                     {{range .}}
                     <label class="category-checkbox">
-                        <input type="checkbox" name="category" value="{{.ID}}">
+                        <input type="checkbox" name="category[]" value="{{.ID}}">
                         {{.Name}}
                     </label>
                     {{end}}
                 </div>
-                
-
+            
                 <button type="submit" class="submit-button">Post Discussion</button>
             </form>
+            
         </div>
     </main>
 </body>

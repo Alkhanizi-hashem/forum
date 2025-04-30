@@ -1,10 +1,12 @@
 package Methods
 
 import (
+	"fmt"
 	"html/template"
 	"log"
 	"net/http"
 	"strconv"
+	"strings"
 )
 
 func NewDisscutionHandler(w http.ResponseWriter, r *http.Request) {
@@ -12,13 +14,14 @@ func NewDisscutionHandler(w http.ResponseWriter, r *http.Request) {
 		temp, err := template.ParseFiles("html/newDiscussion.html")
 		if err != nil {
 			ErrorRender(w, 500, "")
+			return
 		}
-		cookie, err := r.Cookie("user")
-		cookie = cookie
+
 		if err != nil {
 			ErrorRender(w, 400, "User not logged in.")
 			return
 		}
+
 		rows, err := db.Query("SELECT id, name FROM categories")
 		if err != nil {
 			ErrorRender(w, 500, "Failed to load categories.")
@@ -40,30 +43,52 @@ func NewDisscutionHandler(w http.ResponseWriter, r *http.Request) {
 		}
 
 		temp.Execute(w, categories)
-
 	}
+
 	if r.Method == http.MethodPost {
 		title := r.FormValue("title")
 		content := r.FormValue("content")
-		categoryStr := r.FormValue("category")
+		categoryIDs := r.Form["category[]"] // Retrieve multiple selected categories
 
 		if !CheckPrintable(title) || !CheckPrintable(content) {
 			ErrorRender(w, 400, "Invalid character detected.")
+			fmt.Println(content, title)
 			return
 		}
 
-		// Validate category ID
-		categoryID, err := strconv.Atoi(categoryStr)
-		if err != nil {
-			ErrorRender(w, 400, "Invalid category ID format.")
+		// Validate category IDs
+		var validCategories []string
+		for _, catID := range categoryIDs {
+			catID = strings.TrimSpace(catID) // Clean up spaces
+
+			if catID == "" {
+				continue
+			}
+
+			_, err := strconv.Atoi(catID) // Ensure it's an integer
+			if err != nil {
+				ErrorRender(w, 400, "Invalid category ID format.")
+				return
+			}
+
+			var exists int
+			err = db.QueryRow("SELECT COUNT(*) FROM categories WHERE id = ?", catID).Scan(&exists)
+			if err != nil || exists == 0 {
+				ErrorRender(w, 400, "Selected category does not exist.")
+				return
+			}
+
+			validCategories = append(validCategories, catID)
+		}
+
+		// Ensure at least one valid category exists
+		if len(validCategories) == 0 {
+			ErrorRender(w, 400, "No valid categories selected.")
 			return
 		}
-		var exists int
-		err = db.QueryRow("SELECT COUNT(*) FROM categories WHERE id = ?", categoryID).Scan(&exists)
-		if err != nil || exists == 0 {
-			ErrorRender(w, 400, "Selected category does not exist.")
-			return
-		}
+
+		// Convert valid categories to comma-separated string
+		finalCategories := strings.Join(validCategories, ",")
 
 		// Get user ID
 		cookie, err := r.Cookie("user")
@@ -79,9 +104,9 @@ func NewDisscutionHandler(w http.ResponseWriter, r *http.Request) {
 
 		// Insert into database
 		_, err = db.Exec(`
-			INSERT INTO posts (user_id, category_id, title, content, created_at)
-			VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
-		`, userID, categoryID, title, content)
+            INSERT INTO posts (user_id, category_id, title, content, created_at)
+            VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+        `, userID, finalCategories, title, content)
 
 		if err != nil {
 			log.Println("Database insert error:", err)
@@ -90,6 +115,5 @@ func NewDisscutionHandler(w http.ResponseWriter, r *http.Request) {
 		}
 
 		http.Redirect(w, r, "/homepage", http.StatusSeeOther)
-		return
-	} 
+	}
 }

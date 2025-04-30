@@ -1,8 +1,11 @@
 package Methods
 
+import "unicode"
+
 func CheckPrintable(str string) bool {
+
 	for _, ch := range str {
-		if ch < 32 || ch > 126 {
+		if !unicode.IsPrint(ch) && ch != '\n' && ch != '\r' {
 			return false
 		}
 	}
