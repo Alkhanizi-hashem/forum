@@ -14,9 +14,9 @@ import (
 var db *sql.DB
 
 func Homepage(w http.ResponseWriter, r *http.Request) {
-	temp, err := template.ParseFiles("html/homepage.html")
+	tmpl, err := template.ParseFiles("html/homepage.html")
 	if err != nil {
-		ErrorRender(w, 500, "")
+		ErrorRender(w, 500, "Template error")
 		return
 	}
 
@@ -24,49 +24,52 @@ func Homepage(w http.ResponseWriter, r *http.Request) {
 	userId := "0"
 	name := "Guest"
 
-	cookie, err := r.Cookie("user")
-	if err == nil && cookie.Value != "" {
-		userId = cookie.Value
-	}
+	// ✅ Get cookies
+	userCookie, err1 := r.Cookie("user")
+	tokenCookie, err2 := r.Cookie("session_token")
 
-	if userId != "0" {
+	if err1 == nil && err2 == nil && userCookie.Value != "" && tokenCookie.Value != "" {
+		userId = userCookie.Value
+		sessionToken := tokenCookie.Value
+
 		tempid, err := strconv.Atoi(userId)
-		if err != nil {
-			fmt.Println(err)
+		if err == nil {
+			var storedToken string
+			err := db.QueryRow("SELECT session_token FROM users WHERE id = ?", tempid).Scan(&storedToken)
+			if err == nil && storedToken == sessionToken {
+				db.QueryRow("SELECT email FROM users WHERE id = ?", tempid).Scan(&email)
+				db.QueryRow("SELECT name FROM users WHERE id = ?", tempid).Scan(&name)
+			} else {
+				// ❌ Invalid session — clear cookies and redirect
+				http.SetCookie(w, &http.Cookie{Name: "user", Value: "", Path: "/", MaxAge: -1})
+				http.SetCookie(w, &http.Cookie{Name: "session_token", Value: "", Path: "/", MaxAge: -1})
+				http.Redirect(w, r, "/login", http.StatusSeeOther)
+				return
+			}
 		}
-		E := db.QueryRow("SELECT email FROM users WHERE id = ?", tempid)
-		E.Scan(&email)
-		N := db.QueryRow("SELECT name FROM users WHERE id = ?", tempid)
-		N.Scan(&name)
 	}
 
-	var rows *sql.Rows
-	// Extract query parameters
-	categoryID := r.URL.Query().Get("category") // Now filtering multiple categories stored as text
-	filters := r.URL.Query()["filter"]          // Multiple filters allowed
-
-	// Preserve selected filters/categories
-	activeFilters := make(map[string]bool)
-	for _, filter := range filters {
-		activeFilters[filter] = true
+	categoryID := r.URL.Query().Get("category")
+	filters := r.URL.Query()["filter"]
+	activeFilters := map[string]bool{}
+	for _, f := range filters {
+		activeFilters[f] = true
 	}
-
 	if categoryID == "" {
-		categoryID = "all" // Default to "All" if no category is selected
+		categoryID = "all"
 	}
 
 	query := `
-    SELECT p.id, p.title, p.content, p.category_id, u.name AS author, p.created_at,
-    COALESCE((SELECT COUNT(*) FROM likes WHERE post_id = p.id AND reaction = 'like'), 0) AS like_count,
-    COALESCE((SELECT COUNT(*) FROM likes WHERE post_id = p.id AND reaction = 'dislike'), 0) AS dislike_count
-    FROM posts p
-    JOIN users u ON p.user_id = u.id
-`
+		SELECT p.id, p.title, p.content, p.category_id, u.name, p.created_at,
+		COALESCE((SELECT COUNT(*) FROM likes WHERE post_id = p.id AND reaction = 'like'), 0),
+		COALESCE((SELECT COUNT(*) FROM likes WHERE post_id = p.id AND reaction = 'dislike'), 0)
+		FROM posts p
+		JOIN users u ON p.user_id = u.id
+	`
 
 	conditions := []string{}
 	args := []interface{}{}
 
-	// Apply filters
 	if activeFilters["user"] {
 		conditions = append(conditions, "p.user_id = ?")
 		args = append(args, userId)
@@ -75,81 +78,70 @@ func Homepage(w http.ResponseWriter, r *http.Request) {
 		conditions = append(conditions, "p.id IN (SELECT post_id FROM likes WHERE user_id = ?)")
 		args = append(args, userId)
 	}
-
-	// Apply category filter using LIKE for multi-category matching
 	if categoryID != "all" {
 		conditions = append(conditions, "p.category_id LIKE ?")
-		args = append(args, "%"+categoryID+"%") // Matches posts with the category in comma-separated format
+		args = append(args, "%"+categoryID+"%")
 	}
-
-	// Build final query
 	if len(conditions) > 0 {
 		query += " WHERE " + strings.Join(conditions, " AND ")
 	}
-
 	query += " ORDER BY p.created_at DESC"
 
-	rows, err = db.Query(query, args...)
+	rows, err := db.Query(query, args...)
 	if err != nil {
-		fmt.Println("Error fetching posts:", err)
+		fmt.Println("Post query failed:", err)
 		ErrorRender(w, 500, "")
 		return
 	}
 	defer rows.Close()
 
-	// Process posts
 	var posts []Static.Post
 	for rows.Next() {
 		var post Static.Post
-		var rawPostCreatedAt time.Time
-		var categoryStr string // Change category scanning from int to string
+		var createdAt time.Time
+		var categoryStr string
 
-		err = rows.Scan(
-			&post.ID, &post.Title, &post.Content, &categoryStr, // Scan as string
-			&post.Author, &rawPostCreatedAt, &post.LikeCount, &post.DislikeCount,
+		err := rows.Scan(
+			&post.ID, &post.Title, &post.Content, &categoryStr,
+			&post.Author, &createdAt, &post.LikeCount, &post.DislikeCount,
 		)
 		if err != nil {
-			fmt.Println("Error scanning post:", err)
+			fmt.Println("Post scan error:", err)
 			continue
 		}
 
-		post.CreatedAt = rawPostCreatedAt.Format("January 2, 2006 15:04")
-
-		// Convert category string back into a slice
+		post.CreatedAt = createdAt.Format("January 2, 2006 15:04")
 		post.CategoryID = strings.Split(categoryStr, ",")
 
-		// Fetch comments for each post
+		// Load comments
 		var comments []Static.Comment
-		commentsRows, err := db.Query(`
-            SELECT c.id, c.content, u.name AS author, c.created_at,
-            COALESCE((SELECT COUNT(*) FROM comment_likes WHERE comment_id = c.id AND reaction = 'like'), 0) AS like_count,
-            COALESCE((SELECT COUNT(*) FROM comment_likes WHERE comment_id = c.id AND reaction = 'dislike'), 0) AS dislike_count
-            FROM comments c
-            JOIN users u ON c.user_id = u.id
-            WHERE c.post_id = ?
-            ORDER BY c.created_at ASC
-        `, post.ID)
-
+		cRows, err := db.Query(`
+			SELECT c.id, c.content, u.name, c.created_at,
+			COALESCE((SELECT COUNT(*) FROM comment_likes WHERE comment_id = c.id AND reaction = 'like'), 0),
+			COALESCE((SELECT COUNT(*) FROM comment_likes WHERE comment_id = c.id AND reaction = 'dislike'), 0)
+			FROM comments c
+			JOIN users u ON c.user_id = u.id
+			WHERE c.post_id = ?
+			ORDER BY c.created_at ASC
+		`, post.ID)
 		if err != nil {
-			fmt.Println("Error fetching comments:", err)
+			fmt.Println("Comment query failed:", err)
 			continue
 		}
-		defer commentsRows.Close()
+		defer cRows.Close()
 
-		for commentsRows.Next() {
+		for cRows.Next() {
 			var comment Static.Comment
-			var rawCommentCreatedAt time.Time
-
-			err = commentsRows.Scan(
-				&comment.ID, &comment.Content, &comment.Author, &rawCommentCreatedAt,
+			var cTime time.Time
+			err := cRows.Scan(
+				&comment.ID, &comment.Content, &comment.Author, &cTime,
 				&comment.LikeCount, &comment.DislikeCount,
 			)
 			if err != nil {
-				fmt.Println("Error scanning comment:", err)
+				fmt.Println("Comment scan error:", err)
 				continue
 			}
-
-			comment.CreatedAt = rawCommentCreatedAt.Format("January 2, 2006 15:04")
+			comment.CreatedAt = cTime.Format("January 2, 2006 15:04")
 			comments = append(comments, comment)
 		}
 
@@ -169,17 +161,6 @@ func Homepage(w http.ResponseWriter, r *http.Request) {
 		ActiveFilters:  activeFilters,
 		ActiveCategory: categoryID,
 	}
-	// authenticated, userID := IsAuthenticated(r)
-	// if !authenticated {
-	// 	http.SetCookie(w, &http.Cookie{
-	// 		Name:   "session",
-	// 		Value:  "",
-	// 		Path:   "/",
-	// 		MaxAge: -1, // Clear cookie
-	// 	})
-	// 	http.Redirect(w, r, "/homepage", http.StatusSeeOther)
-	// 	return
-	// }
-	// userID = userID
-	temp.Execute(w, data)
+
+	tmpl.Execute(w, data)
 }
