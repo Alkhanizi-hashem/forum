@@ -19,6 +19,7 @@ body {
   font-family: 'Poppins', sans-serif;
   background: radial-gradient(circle at center, #1d2031 0%, #12141e 100%);
   color: #e0e0e0;
+  overflow-x: hidden;
 }
 
 header {
@@ -309,8 +310,6 @@ form[action="/reaction"] button[name="reaction"][value="dislike"]:hover {
 
 /* Comments Section */
 .comments-section {
-  margin-top: 30px;
-  padding-top: 20px;
   border-top: 2px solid #333;
 }
 
@@ -321,12 +320,18 @@ form[action="/reaction"] button[name="reaction"][value="dislike"]:hover {
 }
 
 .comment {
-
   padding: 15px;
   margin-bottom: 20px;
   border-radius: 15px;
   box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.4);
+
+  overflow-wrap: break-word;
+  word-break: break-word;
+  white-space: pre-wrap;
+
+
 }
+
 
 .comment p {
   margin-bottom: 10px;

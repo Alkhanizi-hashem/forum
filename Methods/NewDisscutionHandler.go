@@ -50,6 +50,11 @@ func NewDisscutionHandler(w http.ResponseWriter, r *http.Request) {
 		content := r.FormValue("content")
 		categoryIDs := r.Form["category[]"] // Retrieve multiple selected categories
 
+		if strings.TrimSpace(content) == "" {
+			ErrorRender(w, 400, "Post is full of spaces.")
+			return
+		}
+
 		if !CheckPrintable(title) || !CheckPrintable(content) {
 			ErrorRender(w, 400, "Invalid character detected.")
 			fmt.Println(content, title)

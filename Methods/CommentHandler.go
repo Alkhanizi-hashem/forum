@@ -4,6 +4,7 @@ import (
 	"html/template"
 	"net/http"
 	"strconv"
+	"strings"
 )
 
 func CommentHandler(w http.ResponseWriter, r *http.Request) {
@@ -11,7 +12,7 @@ func CommentHandler(w http.ResponseWriter, r *http.Request) {
 		postIDStr := r.URL.Query().Get("post_id")
 		postID, err := strconv.Atoi(postIDStr)
 		if err != nil {
-			ErrorRender(w,400,"invalid post id")
+			ErrorRender(w, 400, "invalid post id")
 			return
 		}
 
@@ -80,6 +81,14 @@ func CommentHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		if len(content) > 256 {
+			ErrorRender(w, 400, "Comment too long.")
+			return
+		}
+		if strings.TrimSpace(content) == "" {
+			ErrorRender(w, 400, "Comment is full of spaces.")
+			return
+		}
 		// Insert comment into the database
 		_, err = db.Exec("INSERT INTO comments (user_id, post_id, content) VALUES (?, ?, ?)", userID, postID, content)
 		if err != nil {
@@ -89,7 +98,7 @@ func CommentHandler(w http.ResponseWriter, r *http.Request) {
 
 		// Redirect back to the comment section of the post
 		http.Redirect(w, r, "/homepage", http.StatusSeeOther)
-	}else {
+	} else {
 		ErrorRender(w, 404, "Invalid user")
 	}
 }

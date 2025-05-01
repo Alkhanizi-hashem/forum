@@ -70,14 +70,16 @@ func Homepage(w http.ResponseWriter, r *http.Request) {
 	conditions := []string{}
 	args := []interface{}{}
 
-	if activeFilters["user"] {
+	if activeFilters["user"] && userId != "0" {
 		conditions = append(conditions, "p.user_id = ?")
 		args = append(args, userId)
 	}
-	if activeFilters["liked"] {
+
+	if activeFilters["liked"] && userId != "0" {
 		conditions = append(conditions, "p.id IN (SELECT post_id FROM likes WHERE user_id = ?)")
 		args = append(args, userId)
 	}
+
 	if categoryID != "all" {
 		conditions = append(conditions, "p.category_id LIKE ?")
 		args = append(args, "%"+categoryID+"%")
