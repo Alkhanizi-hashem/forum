@@ -31,7 +31,18 @@ func main() {
 	http.HandleFunc("/comment-reaction", Methods.CommentReactionHandler)
 	http.HandleFunc("/logout", Methods.LogoutHandler)
 
-	http.Handle("/style/", http.StripPrefix("/style/", http.FileServer(http.Dir("style"))))
+	// Prevent listing style directory
+http.HandleFunc("/style/", func(w http.ResponseWriter, r *http.Request) {
+	// Block access to "/style" root directory exactly
+	if r.URL.Path == "/style/" || r.URL.Path == "/style" {
+		Methods.ErrorRender(w, 404,"NIce try ^_^")
+		return
+	}
+
+	// Serve static files safely
+	http.StripPrefix("/style/", http.FileServer(http.Dir("style"))).ServeHTTP(w, r)
+})
+
 
 	port := 8082
 	p := strconv.Itoa(port)

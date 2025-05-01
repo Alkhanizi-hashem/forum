@@ -5,6 +5,7 @@ import (
 )
 
 func Path(w http.ResponseWriter, r *http.Request) {
+
 	if r.URL.Path != "/" &&
 		r.URL.Path != "/login" &&
 		r.URL.Path != "/register" &&
