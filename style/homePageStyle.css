@@ -326,8 +326,7 @@ form[action="/reaction"] button[name="reaction"][value="dislike"]:hover {
   box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.4);
 
   overflow-wrap: break-word;
-  word-break: break-word;
-  white-space: pre-wrap;
+
 
 
 }
