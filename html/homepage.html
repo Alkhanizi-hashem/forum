@@ -43,21 +43,24 @@
 
   <section class="container">
     <aside class="sidebar">
-      <h3>Categories & Post Filters</h3>
+      
 
       <form method="GET" action="/">
-        <ul id="filterlist">
-          <li>
-            <input type="checkbox" name="filter" value="user" id="userFilter" {{if index .ActiveFilters "user"
-              }}checked{{end}}>
-            <label for="userFilter">My Posts</label>
-          </li>
-          <li>
-            <input type="checkbox" name="filter" value="liked" id="likedFilter" {{if index .ActiveFilters "liked"
-              }}checked{{end}}>
-            <label for="likedFilter">Liked/Disliked Posts</label>
-          </li>
-        </ul>
+        {{if ne .User.Email "Guest"}}
+<h3>Categories & Post Filters</h3>
+<ul id="filterlist">
+  <li>
+    <input type="checkbox" name="filter" value="user" id="userFilter" {{if index .ActiveFilters "user"}}checked{{end}}>
+    <label for="userFilter">My Posts</label>
+  </li>
+  <li>
+    <input type="checkbox" name="filter" value="liked" id="likedFilter" {{if index .ActiveFilters "liked"}}checked{{end}}>
+    <label for="likedFilter">Liked/Disliked Posts</label>
+  </li>
+</ul>
+{{end}}
+
+        
 
         <h3>Categories</h3>
         <ul id="categorylist">
@@ -97,7 +100,7 @@
       {{range .Posts}}
       <div class="post">
         <div class="title">{{.Title}}</div>
-        <p><strong>Author:</strong> {{.Author}}</p>
+        <div><span style="font-weight:bold; color:#cdd3ff;">{{.Author}}</span>: {{.Content}}</div>
         <p>{{.Content}}</p>
         <small>Posted on {{.CreatedAt}}</small>
 
@@ -120,20 +123,23 @@
 
           {{range .Comments}}
           <div class="comment">
-            <p><strong>{{.Author}}:</strong> {{.Content}}</p>
-            <small>Posted on {{.CreatedAt}}</small>
+            <div class="comment-header">{{.Author}}</div>
+            <div class="comment-body">{{.Content}}</div>
+            <div class="comment-meta">Posted on {{.CreatedAt}}</div>
+          
             <div class="actions">
               <form method="POST" action="/comment-reaction">
                 <input type="hidden" name="comment_id" value="{{.ID}}">
                 <button type="submit" name="reaction" value="like">
-                  <i class="fas fa-thumbs-up"></i> Like ({{.LikeCount}})
+                  👍 Like ({{.LikeCount}})
                 </button>
                 <button type="submit" name="reaction" value="dislike">
-                  <i class="fas fa-thumbs-down"></i> Dislike ({{.DislikeCount}})
+                  👎 Dislike ({{.DislikeCount}})
                 </button>
               </form>
             </div>
           </div>
+          
           {{end}}
         </div>
 
