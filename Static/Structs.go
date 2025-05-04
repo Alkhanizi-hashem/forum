@@ -3,6 +3,7 @@ package Static
 import "database/sql"
 
 type Post struct {
+	
 	ID           int
 	Title        string
 	Content      string
@@ -11,6 +12,7 @@ type Post struct {
 	CreatedAt    string
 	LikeCount    int
 	DislikeCount int
+	CategoryNames []string
 	Comments     []Comment // Add comments here
 }
 

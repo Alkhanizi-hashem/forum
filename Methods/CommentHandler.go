@@ -8,6 +8,21 @@ import (
 )
 
 func CommentHandler(w http.ResponseWriter, r *http.Request) {
+	// ✅ Enforce login check for both GET and POST
+	userCookie, err1 := r.Cookie("user")
+	tokenCookie, err2 := r.Cookie("session_token")
+
+	if err1 != nil || err2 != nil || userCookie.Value == "" || tokenCookie.Value == "" {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+
+	userID, err := strconv.Atoi(userCookie.Value)
+	if err != nil {
+		ErrorRender(w, 400, "Invalid user session.")
+		return
+	}
+
 	if r.Method == http.MethodGet {
 		postIDStr := r.URL.Query().Get("post_id")
 		postID, err := strconv.Atoi(postIDStr)
@@ -16,7 +31,6 @@ func CommentHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		// Fetch post details
 		row := db.QueryRow("SELECT title, content FROM posts WHERE id = ?", postID)
 		var title, content string
 		err = row.Scan(&title, &content)
@@ -25,7 +39,6 @@ func CommentHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		// Render comment page
 		temp, err := template.ParseFiles("html/comment.html")
 		if err != nil {
 			http.Error(w, "Failed to load comment page", http.StatusInternalServerError)
@@ -47,25 +60,16 @@ func CommentHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if r.Method == http.MethodPost {
-		// Retrieve post ID and user ID from form values
 		postIDStr := r.FormValue("post_id")
-		cookie, err := r.Cookie("user")
-		if err != nil {
-			ErrorRender(w, 400, "User not logged in.")
-			return
-		}
-		userID, err := strconv.Atoi(cookie.Value)
-		userIDStr := cookie.Value
-		if err != nil {
-			ErrorRender(w, 400, "Invalid user id")
-			return
-		}
 		content := r.FormValue("content")
+
 		if !CheckPrintable(content) {
 			ErrorRender(w, 400, "Invalid character detected.")
+			return
 		}
-		if postIDStr == "" || userIDStr == "" || content == "" {
-			ErrorRender(w, 400, "Invalid or empty cookie field/s.")
+
+		if postIDStr == "" || content == "" {
+			ErrorRender(w, 400, "Empty fields.")
 			return
 		}
 
@@ -75,30 +79,24 @@ func CommentHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		userID, err = strconv.Atoi(userIDStr)
-		if err != nil {
-			ErrorRender(w, 400, "Invalid User ID format.")
-			return
-		}
-
 		if len(content) > 256 {
 			ErrorRender(w, 400, "Comment too long.")
 			return
 		}
+
 		if strings.TrimSpace(content) == "" {
 			ErrorRender(w, 400, "Comment is full of spaces.")
 			return
 		}
-		// Insert comment into the database
+
 		_, err = db.Exec("INSERT INTO comments (user_id, post_id, content) VALUES (?, ?, ?)", userID, postID, content)
 		if err != nil {
 			ErrorRender(w, 500, "Faild to insert into database.")
 			return
 		}
 
-		// Redirect back to the comment section of the post
 		http.Redirect(w, r, "/homepage", http.StatusSeeOther)
 	} else {
-		ErrorRender(w, 404, "Invalid user")
+		ErrorRender(w, 404, "Invalid request method.")
 	}
 }

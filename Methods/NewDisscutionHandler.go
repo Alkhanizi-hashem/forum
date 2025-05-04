@@ -10,15 +10,24 @@ import (
 )
 
 func NewDisscutionHandler(w http.ResponseWriter, r *http.Request) {
+	// ✅ Check user login status first
+	userCookie, err1 := r.Cookie("user")
+	tokenCookie, err2 := r.Cookie("session_token")
+	if err1 != nil || err2 != nil || userCookie.Value == "" || tokenCookie.Value == "" {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+
+	userID, err := strconv.Atoi(userCookie.Value)
+	if err != nil {
+		ErrorRender(w, 400, "Invalid user session.")
+		return
+	}
+
 	if r.Method == http.MethodGet {
 		temp, err := template.ParseFiles("html/newDiscussion.html")
 		if err != nil {
 			ErrorRender(w, 500, "")
-			return
-		}
-
-		if err != nil {
-			ErrorRender(w, 400, "User not logged in.")
 			return
 		}
 
@@ -43,12 +52,13 @@ func NewDisscutionHandler(w http.ResponseWriter, r *http.Request) {
 		}
 
 		temp.Execute(w, categories)
+		return
 	}
 
 	if r.Method == http.MethodPost {
 		title := r.FormValue("title")
 		content := r.FormValue("content")
-		categoryIDs := r.Form["category[]"] // Retrieve multiple selected categories
+		categoryIDs := r.Form["category[]"]
 
 		if strings.TrimSpace(content) == "" {
 			ErrorRender(w, 400, "Post is full of spaces.")
@@ -61,16 +71,13 @@ func NewDisscutionHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		// Validate category IDs
 		var validCategories []string
 		for _, catID := range categoryIDs {
-			catID = strings.TrimSpace(catID) // Clean up spaces
-
+			catID = strings.TrimSpace(catID)
 			if catID == "" {
 				continue
 			}
-
-			_, err := strconv.Atoi(catID) // Ensure it's an integer
+			_, err := strconv.Atoi(catID)
 			if err != nil {
 				ErrorRender(w, 400, "Invalid category ID format.")
 				return
@@ -86,32 +93,17 @@ func NewDisscutionHandler(w http.ResponseWriter, r *http.Request) {
 			validCategories = append(validCategories, catID)
 		}
 
-		// Ensure at least one valid category exists
 		if len(validCategories) == 0 {
 			ErrorRender(w, 400, "No valid categories selected.")
 			return
 		}
 
-		// Convert valid categories to comma-separated string
 		finalCategories := strings.Join(validCategories, ",")
 
-		// Get user ID
-		cookie, err := r.Cookie("user")
-		if err != nil || cookie.Value == "" {
-			ErrorRender(w, 400, "User not logged in.")
-			return
-		}
-		userID, err := strconv.Atoi(cookie.Value)
-		if err != nil {
-			ErrorRender(w, 500, "Invalid User ID.")
-			return
-		}
-
-		// Insert into database
 		_, err = db.Exec(`
-            INSERT INTO posts (user_id, category_id, title, content, created_at)
-            VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
-        `, userID, finalCategories, title, content)
+			INSERT INTO posts (user_id, category_id, title, content, created_at)
+			VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+		`, userID, finalCategories, title, content)
 
 		if err != nil {
 			log.Println("Database insert error:", err)
