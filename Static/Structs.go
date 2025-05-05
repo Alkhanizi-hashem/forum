@@ -13,6 +13,7 @@ type Post struct {
 	LikeCount    int
 	DislikeCount int
 	CategoryNames []string
+	UserReaction  string 
 	Comments     []Comment // Add comments here
 }
 

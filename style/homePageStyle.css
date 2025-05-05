@@ -5,6 +5,11 @@
   box-sizing: border-box;
 }
 
+.main {
+  min-height: 100vh; /* or 100% */
+}
+
+
 :root {
   --bg-dark: #12141e;
   --glass-bg: rgba(255, 255, 255, 0.08);
@@ -24,9 +29,14 @@ body {
   background: radial-gradient(circle at center, #1d2031 0%, #12141e 100%);
   color: #e0e0e0;
   overflow-x: hidden;
+  min-height: 100vh;
+ 
 }
 
 header {
+  position: sticky;
+  top: 0;
+  z-index: 1000; /* Ensure it stays above other content */
   background: linear-gradient(135deg, #1e3c72, #2a5298);
   color: white;
   padding: 15px 30px;
@@ -35,6 +45,7 @@ header {
   justify-content: space-between;
   box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.5);
 }
+
 
 .logo {
   font-size: 2rem;
@@ -77,7 +88,7 @@ header {
   color: white;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
   border-radius: 20px;
-  max-width: 480px;
+  max-width: 1100px;
 }
 
 .discussion h1 {
@@ -91,6 +102,17 @@ header {
   margin-bottom: 30px;
   color: #aaa;
 }
+
+.hero {
+  text-align: center;
+  padding: 40px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
 
 .discussion .btn {
   background-color: var(--accent);
@@ -216,6 +238,7 @@ form[action="/comment"] button:hover,
 }
 
 .container {
+  
   display: flex;
   gap: 40px;
   margin: 40px 30px;
@@ -223,11 +246,20 @@ form[action="/comment"] button:hover,
 }
 
 .sidebar {
+  position: sticky;
+  top: 100px; /* This line is required for sticky to take effect */
   background: var(--glass-bg);
   padding: 25px;
   border-radius: 20px;
   width: 360px;
   box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+button.active {
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  background-color: rgba(0, 188, 212, 0.3);
+  transform: scale(1.05);
 }
 
 .filters,
@@ -306,7 +338,7 @@ p{
 }
 
 .comment {
-  background-color: #2a2d3a;
+  background-color: #424658;
   border: 1px solid #3c3f50;
   border-radius: 15px;
   padding: 15px;

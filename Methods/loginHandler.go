@@ -46,7 +46,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		var userID int
 		var hashedPassword string
 
-		err := db.QueryRow("SELECT id, password FROM users WHERE email = ?", email).
+		err := db.QueryRow("SELECT id, password FROM users WHERE email = ? or name= ? " , email,email).
 			Scan(&userID, &hashedPassword)
 		if err != nil {
 			log.Println("Login failed: user not found or DB error:", err)

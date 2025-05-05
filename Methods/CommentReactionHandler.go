@@ -15,7 +15,6 @@ func CommentReactionHandler(w http.ResponseWriter, r *http.Request) {
 	// ✅ Enforce login check
 	userCookie, err1 := r.Cookie("user")
 	tokenCookie, err2 := r.Cookie("session_token")
-
 	if err1 != nil || err2 != nil || userCookie.Value == "" || tokenCookie.Value == "" {
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
@@ -46,9 +45,16 @@ func CommentReactionHandler(w http.ResponseWriter, r *http.Request) {
 	err = db.QueryRow("SELECT reaction FROM comment_likes WHERE user_id = ? AND comment_id = ?", userID, commentID).Scan(&existingReaction)
 
 	if err == sql.ErrNoRows {
+		// No previous reaction → insert
 		_, err = db.Exec("INSERT INTO comment_likes (user_id, comment_id, reaction) VALUES (?, ?, ?)", userID, commentID, reaction)
 	} else if err == nil {
-		_, err = db.Exec("UPDATE comment_likes SET reaction = ? WHERE user_id = ? AND comment_id = ?", reaction, userID, commentID)
+		if existingReaction == reaction {
+			// Same reaction → remove
+			_, err = db.Exec("DELETE FROM comment_likes WHERE user_id = ? AND comment_id = ?", userID, commentID)
+		} else {
+			// Different reaction → update
+			_, err = db.Exec("UPDATE comment_likes SET reaction = ? WHERE user_id = ? AND comment_id = ?", reaction, userID, commentID)
+		}
 	}
 
 	if err != nil {
@@ -56,6 +62,6 @@ func CommentReactionHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// ✅ Redirect back to the previous page
+	// ✅ Redirect back
 	http.Redirect(w, r, r.Header.Get("Referer"), http.StatusSeeOther)
 }
