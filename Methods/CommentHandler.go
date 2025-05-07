@@ -8,7 +8,6 @@ import (
 )
 
 func CommentHandler(w http.ResponseWriter, r *http.Request) {
-	// ✅ Enforce login check for both GET and POST
 	userCookie, err1 := r.Cookie("user")
 	tokenCookie, err2 := r.Cookie("session_token")
 

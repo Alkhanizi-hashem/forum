@@ -4,9 +4,15 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"regexp"
 
 	"golang.org/x/crypto/bcrypt"
 )
+
+func isValidEmail(email string) bool {
+	re := regexp.MustCompile(`^[a-zA-Z0-9._%+-]+@(gmail\.com|yahoo\.com|hotmail\.com)$`)
+	return re.MatchString(email)
+}
 
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
@@ -20,7 +26,10 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		name := r.FormValue("name")
 		email := r.FormValue("email")
 		password := r.FormValue("password")
-		// regex for email "@gmai / @ yahooo / @ hotmail etc
+		if !isValidEmail(email) {
+			ErrorRender(w, 400, "Invalid Email")
+			return
+		}
 		fmt.Println("Name:", name)
 		fmt.Println("Email:", email)
 		fmt.Println("Password:", password)
@@ -36,8 +45,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		hashpass := string(bytes)
 		_, err = db.Exec("INSERT INTO users (name, email, password) VALUES (?, ?, ?)", name, email, hashpass)
 		if err != nil {
-			http.Error(w, "Error registering user", http.StatusInternalServerError)
-			fmt.Println(err)
+			ErrorRender(w, 500, "")
 			return
 		}
 		http.Redirect(w, r, "/", http.StatusSeeOther)

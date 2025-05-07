@@ -46,7 +46,6 @@ func Homepage(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// Handle post and comment reactions in same handler
 	if r.Method == http.MethodPost {
 		switch r.URL.Path {
 		case "/reaction":

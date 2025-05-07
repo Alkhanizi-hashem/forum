@@ -3,14 +3,12 @@ package Methods
 import "net/http"
 
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {
-	// Remove the cookie by setting its MaxAge to -1 (expires immediately)
 	http.SetCookie(w, &http.Cookie{
 		Name:   "user",
 		Value:  "0",
 		Path:   "/",
-		MaxAge: -1, // Forces expiration
+		MaxAge: -1, 
 	})
 
-	// Redirect user back to homepage
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }

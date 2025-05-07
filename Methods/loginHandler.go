@@ -61,7 +61,6 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		// ✅ Generate and store new session token
 		sessionToken := generateSessionToken()
 		if sessionToken == "" {
 			ErrorRender(w, 500, "Session Error")
@@ -75,14 +74,13 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		// ✅ Set cookies
 		http.SetCookie(w, &http.Cookie{
 			Name:     "user",
 			Value:    strconv.Itoa(userID),
 			Path:     "/",
 			MaxAge:   3600,
 			HttpOnly: true,
-			Secure:   false, // change to true in production
+			Secure:   false, 
 		})
 
 		http.SetCookie(w, &http.Cookie{
