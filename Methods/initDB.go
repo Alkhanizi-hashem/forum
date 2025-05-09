@@ -14,19 +14,20 @@ func InitDB() {
 		log.Fatal(err)
 	}
 
-	query := `CREATE TABLE users (
+	query := `
+CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT,
     email TEXT UNIQUE,
     password TEXT
 );
 
-CREATE TABLE categories (
+CREATE TABLE IF NOT EXISTS categories (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE posts (
+CREATE TABLE IF NOT EXISTS posts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER,
     category_id INTEGER,
@@ -37,7 +38,7 @@ CREATE TABLE posts (
     FOREIGN KEY (category_id) REFERENCES categories(id)
 );
 
-CREATE TABLE likes (
+CREATE TABLE IF NOT EXISTS likes (
     user_id INTEGER,
     post_id INTEGER,
     reaction TEXT CHECK(reaction IN ('like', 'dislike', 'none')) DEFAULT 'none',
@@ -47,7 +48,7 @@ CREATE TABLE likes (
     FOREIGN KEY (post_id) REFERENCES posts(id)
 );
 
-CREATE TABLE comments (
+CREATE TABLE IF NOT EXISTS comments (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER,
     post_id INTEGER,
@@ -57,7 +58,7 @@ CREATE TABLE comments (
     FOREIGN KEY (post_id) REFERENCES posts(id)
 );
 
-CREATE TABLE comment_likes (
+CREATE TABLE IF NOT EXISTS comment_likes (
     user_id INTEGER,
     comment_id INTEGER,
     reaction TEXT CHECK(reaction IN ('like', 'dislike', 'none')) DEFAULT 'none',
@@ -67,7 +68,13 @@ CREATE TABLE comment_likes (
     FOREIGN KEY (comment_id) REFERENCES comments(id)
 );
 
-    )`
+CREATE TABLE IF NOT EXISTS coockies (
+    user_id INTEGER,
+    session_token TEXT PRIMARY KEY UNIQUE,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+`
+
 	statements := strings.Split(query, ";")
 	for _, stmt := range statements {
 		stmt = strings.TrimSpace(stmt)
@@ -77,7 +84,7 @@ CREATE TABLE comment_likes (
 
 		_, err := db.Exec(stmt)
 		if err != nil {
-			fmt.Errorf("error executing SQL: %w\nQuery: %s", err, stmt)
+			log.Printf("error executing SQL: %v\nQuery: %s\n", err, stmt)
 		}
 	}
 	fmt.Println("Database initialized!")

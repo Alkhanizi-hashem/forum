@@ -8,18 +8,10 @@ import (
 )
 
 func CommentHandler(w http.ResponseWriter, r *http.Request) {
-	// ✅ Enforce login check for both GET and POST
-	userCookie, err1 := r.Cookie("user")
-	tokenCookie, err2 := r.Cookie("session_token")
+	auth, userID := IsAuthenticated(w, r)
 
-	if err1 != nil || err2 != nil || userCookie.Value == "" || tokenCookie.Value == "" {
+	if !auth {
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
-		return
-	}
-
-	userID, err := strconv.Atoi(userCookie.Value)
-	if err != nil {
-		ErrorRender(w, 400, "Invalid user session.")
 		return
 	}
 

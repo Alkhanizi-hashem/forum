@@ -2,18 +2,27 @@ package Methods
 
 import "net/http"
 
-func IsAuthenticated(r *http.Request) (bool, int) {
-	cookie, err := r.Cookie("session")
+func IsAuthenticated(w http.ResponseWriter, r *http.Request) (bool, int) {
+	cookie, err := r.Cookie("session_token")
 	if err != nil || cookie.Value == "" {
-		return false, 0 // User remains in guest mode
+		return false, 0
 	}
 
 	var userID int
-	var dbSessionToken string
-	err = db.QueryRow("SELECT id, session_token FROM users WHERE session_token = ?", cookie.Value).Scan(&userID, &dbSessionToken)
-	if err != nil || dbSessionToken != cookie.Value {
-		return false, 0 // Invalid session -> Force logout
+	err = db.QueryRow("SELECT user_id FROM coockies WHERE session_token = ?", cookie.Value).Scan(&userID)
+	if err != nil {
+		// ✅ Remove invalid cookie from browser
+		http.SetCookie(w, &http.Cookie{
+			Name:     "session_token",
+			Value:    "",
+			Path:     "/",
+			MaxAge:   -1,
+			HttpOnly: true,
+			SameSite: http.SameSiteStrictMode,
+		})
+		return false, 0
 	}
 
 	return true, userID
 }
+

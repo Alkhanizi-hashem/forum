@@ -10,24 +10,16 @@ import (
 )
 
 func NewDisscutionHandler(w http.ResponseWriter, r *http.Request) {
-	// ✅ Check user login status first
-	userCookie, err1 := r.Cookie("user")
-	tokenCookie, err2 := r.Cookie("session_token")
-	if err1 != nil || err2 != nil || userCookie.Value == "" || tokenCookie.Value == "" {
+	auth, userID := IsAuthenticated(w, r)
+	if !auth {
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
-		return
-	}
-
-	userID, err := strconv.Atoi(userCookie.Value)
-	if err != nil {
-		ErrorRender(w, 400, "Invalid user session.")
 		return
 	}
 
 	if r.Method == http.MethodGet {
 		temp, err := template.ParseFiles("html/newDiscussion.html")
 		if err != nil {
-			ErrorRender(w, 500, "")
+			ErrorRender(w, 500, "Template loading error")
 			return
 		}
 
@@ -100,7 +92,7 @@ func NewDisscutionHandler(w http.ResponseWriter, r *http.Request) {
 
 		finalCategories := strings.Join(validCategories, ",")
 
-		_, err = db.Exec(`
+		_, err := db.Exec(`
 			INSERT INTO posts (user_id, category_id, title, content, created_at)
 			VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
 		`, userID, finalCategories, title, content)

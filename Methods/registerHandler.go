@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"regexp"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -13,34 +14,46 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		temp, err := template.ParseFiles("html/register.html")
 		if err != nil {
 			ErrorRender(w, 500, "File not found")
+			return
 		}
-		err = temp.Execute(w, nil)
+		temp.Execute(w, nil)
+		return
 	}
+
 	if r.Method == http.MethodPost {
 		name := r.FormValue("name")
 		email := r.FormValue("email")
 		password := r.FormValue("password")
-		// regex for email "@gmai / @ yahooo / @ hotmail etc
-		fmt.Println("Name:", name)
-		fmt.Println("Email:", email)
-		fmt.Println("Password:", password)
 
 		if !CheckPrintable(name) || !CheckPrintable(email) || !CheckPrintable(password) {
-			ErrorRender(w, 400, "Invalid Character detected.")
+			ErrorRender(w, 400, "Invalid characters detected.")
 			return
 		}
-		bytes, err := bcrypt.GenerateFromPassword([]byte(password), 14)
-		if err != nil {
-			return
-		}
-		hashpass := string(bytes)
-		_, err = db.Exec("INSERT INTO users (name, email, password) VALUES (?, ?, ?)", name, email, hashpass)
-		if err != nil {
-			http.Error(w, "Error registering user", http.StatusInternalServerError)
-			fmt.Println(err)
-			return
-		}
-		http.Redirect(w, r, "/", http.StatusSeeOther)
 
+		// ✅ Email format validation (simple regex)
+		emailRegex := regexp.MustCompile(`^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$`)
+		if !emailRegex.MatchString(email) {
+			ErrorRender(w, 400, "Invalid email format.")
+			return
+		}
+
+		// ✅ Hash the password
+		hashed, err := bcrypt.GenerateFromPassword([]byte(password), 14)
+		if err != nil {
+			ErrorRender(w, 500, "Password hashing failed.")
+			return
+		}
+
+		// ✅ Insert into users table
+		_, err = db.Exec("INSERT INTO users (name, email, password) VALUES (?, ?, ?)", name, email, string(hashed))
+		if err != nil {
+			ErrorRender(w, 500, "User already exists or DB error.")
+			fmt.Println("DB Error:", err)
+			return
+		}
+
+		// Optionally, auto-login the user here
+
+		http.Redirect(w, r, "/", http.StatusSeeOther)
 	}
 }

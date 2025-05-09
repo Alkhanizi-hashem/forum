@@ -19,42 +19,27 @@ func Homepage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	auth, userID := IsAuthenticated(w, r)
+
 	email := "Guest"
-	userId := "0"
 	name := "Guest"
 
-	userCookie, err1 := r.Cookie("user")
-	tokenCookie, err2 := r.Cookie("session_token")
-
-	if err1 == nil && err2 == nil && userCookie.Value != "" && tokenCookie.Value != "" {
-		userId = userCookie.Value
-		sessionToken := tokenCookie.Value
-
-		tempid, err := strconv.Atoi(userId)
-		if err == nil {
-			var storedToken string
-			err := db.QueryRow("SELECT session_token FROM users WHERE id = ?", tempid).Scan(&storedToken)
-			if err == nil && storedToken == sessionToken {
-				db.QueryRow("SELECT email FROM users WHERE id = ?", tempid).Scan(&email)
-				db.QueryRow("SELECT name FROM users WHERE id = ?", tempid).Scan(&name)
-			} else {
-				http.SetCookie(w, &http.Cookie{Name: "user", Value: "", Path: "/", MaxAge: -1})
-				http.SetCookie(w, &http.Cookie{Name: "session_token", Value: "", Path: "/", MaxAge: -1})
-				http.Redirect(w, r, "/login", http.StatusSeeOther)
-				return
-			}
-		}
+	if auth {
+		db.QueryRow("SELECT email FROM users WHERE id = ?", userID).Scan(&email)
+		db.QueryRow("SELECT name FROM users WHERE id = ?", userID).Scan(&name)
+	} else {
+		userID = 0 // guest mode
 	}
 
-	// Handle post and comment reactions in same handler
+	// Handle post and comment reactions (only for logged-in users)
 	if r.Method == http.MethodPost {
+		if userID == 0 {
+			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			return
+		}
+
 		switch r.URL.Path {
 		case "/reaction":
-			if userId == "0" {
-				http.Redirect(w, r, "/login", http.StatusSeeOther)
-				return
-			}
-
 			postID := r.FormValue("post_id")
 			reaction := r.FormValue("reaction")
 
@@ -64,11 +49,11 @@ func Homepage(w http.ResponseWriter, r *http.Request) {
 			}
 
 			var exists string
-			err := db.QueryRow("SELECT reaction FROM likes WHERE user_id = ? AND post_id = ?", userId, postID).Scan(&exists)
+			err := db.QueryRow("SELECT reaction FROM likes WHERE user_id = ? AND post_id = ?", userID, postID).Scan(&exists)
 			if err == sql.ErrNoRows {
-				_, err = db.Exec("INSERT INTO likes (user_id, post_id, reaction) VALUES (?, ?, ?)", userId, postID, reaction)
+				_, err = db.Exec("INSERT INTO likes (user_id, post_id, reaction) VALUES (?, ?, ?)", userID, postID, reaction)
 			} else if err == nil {
-				_, err = db.Exec("UPDATE likes SET reaction = ? WHERE user_id = ? AND post_id = ?", reaction, userId, postID)
+				_, err = db.Exec("UPDATE likes SET reaction = ? WHERE user_id = ? AND post_id = ?", reaction, userID, postID)
 			}
 			if err != nil {
 				ErrorRender(w, 500, "Database error while updating post reaction")
@@ -79,10 +64,6 @@ func Homepage(w http.ResponseWriter, r *http.Request) {
 			return
 
 		case "/comment-reaction":
-			if userId == "0" {
-				http.Redirect(w, r, "/login", http.StatusSeeOther)
-				return
-			}
 			commentID := r.FormValue("comment_id")
 			reaction := r.FormValue("reaction")
 
@@ -92,11 +73,11 @@ func Homepage(w http.ResponseWriter, r *http.Request) {
 			}
 
 			var exists string
-			err := db.QueryRow("SELECT reaction FROM comment_likes WHERE user_id = ? AND comment_id = ?", userId, commentID).Scan(&exists)
+			err := db.QueryRow("SELECT reaction FROM comment_likes WHERE user_id = ? AND comment_id = ?", userID, commentID).Scan(&exists)
 			if err == sql.ErrNoRows {
-				_, err = db.Exec("INSERT INTO comment_likes (user_id, comment_id, reaction) VALUES (?, ?, ?)", userId, commentID, reaction)
+				_, err = db.Exec("INSERT INTO comment_likes (user_id, comment_id, reaction) VALUES (?, ?, ?)", userID, commentID, reaction)
 			} else if err == nil {
-				_, err = db.Exec("UPDATE comment_likes SET reaction = ? WHERE user_id = ? AND comment_id = ?", reaction, userId, commentID)
+				_, err = db.Exec("UPDATE comment_likes SET reaction = ? WHERE user_id = ? AND comment_id = ?", reaction, userID, commentID)
 			}
 			if err != nil {
 				ErrorRender(w, 500, "Database error while updating comment reaction")
@@ -109,11 +90,7 @@ func Homepage(w http.ResponseWriter, r *http.Request) {
 	}
 
 	categoryNames := map[string]string{
-		"1": "History",
-		"2": "News",
-		"3": "Science",
-		"4": "Sport",
-		"5": "Gaming",
+		"1": "History", "2": "News", "3": "Science", "4": "Sport", "5": "Gaming",
 	}
 
 	categoryID := r.URL.Query().Get("category")
@@ -133,20 +110,17 @@ func Homepage(w http.ResponseWriter, r *http.Request) {
 		FROM posts p
 		JOIN users u ON p.user_id = u.id
 	`
-
 	conditions := []string{}
 	args := []interface{}{}
 
-	if activeFilters["user"] && userId != "0" {
+	if activeFilters["user"] && userID != 0 {
 		conditions = append(conditions, "p.user_id = ?")
-		args = append(args, userId)
+		args = append(args, userID)
 	}
-
-	if activeFilters["liked"] && userId != "0" {
+	if activeFilters["liked"] && userID != 0 {
 		conditions = append(conditions, "p.id IN (SELECT post_id FROM likes WHERE user_id = ?)")
-		args = append(args, userId)
+		args = append(args, userID)
 	}
-
 	if categoryID != "all" {
 		conditions = append(conditions, "p.category_id LIKE ?")
 		args = append(args, "%"+categoryID+"%")
@@ -216,7 +190,7 @@ func Homepage(w http.ResponseWriter, r *http.Request) {
 		ActiveFilters  map[string]bool
 		ActiveCategory string
 	}{
-		User:           Static.User{ID: userId, Email: email, Name: name},
+		User:           Static.User{ID: strconv.Itoa(userID), Email: email, Name: name},
 		Posts:          posts,
 		ActiveFilters:  activeFilters,
 		ActiveCategory: categoryID,
@@ -224,5 +198,4 @@ func Homepage(w http.ResponseWriter, r *http.Request) {
 
 	tmpl.Execute(w, data)
 }
-
-
+	

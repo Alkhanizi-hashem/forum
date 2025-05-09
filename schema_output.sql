@@ -1,11 +1,3 @@
--- Table: users
-CREATE TABLE users (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT,
-        email TEXT UNIQUE,
-        password TEXT
-    , session_token TEXT);
-
 -- Table: categories
 CREATE TABLE categories (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -55,5 +47,20 @@ CREATE TABLE posts (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users (id),
     FOREIGN KEY (category_id) REFERENCES categories (id)
+);
+
+-- Table: coockies
+CREATE TABLE coockies (
+    user_id INTEGER,
+    session_token TEXT PRIMARY KEY UNIQUE,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- Table: users
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT,
+    email TEXT UNIQUE,
+    password TEXT
 );
 

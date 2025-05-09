@@ -7,12 +7,10 @@ import (
 	"html/template"
 	"log"
 	"net/http"
-	"strconv"
 	"strings"
 
 	"golang.org/x/crypto/bcrypt"
 )
-
 
 func SetDB(database *sql.DB) {
 	db = database
@@ -46,7 +44,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		var userID int
 		var hashedPassword string
 
-		err := db.QueryRow("SELECT id, password FROM users WHERE email = ? or name= ? " , email,email).
+		err := db.QueryRow("SELECT id, password FROM users WHERE email = ? or name= ?", email, email).
 			Scan(&userID, &hashedPassword)
 		if err != nil {
 			log.Println("Login failed: user not found or DB error:", err)
@@ -64,38 +62,37 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		// ✅ Generate and store new session token
 		sessionToken := generateSessionToken()
 		if sessionToken == "" {
-			ErrorRender(w, 500, "Session Error")
+			ErrorRender(w, 500, "Token generation failed")
 			return
 		}
 
-		_, err = db.Exec("UPDATE users SET session_token = ? WHERE id = ?", sessionToken, userID)
+		// Delete previous session if exists
+		db.Exec("DELETE FROM coockies WHERE user_id = ?", userID)
+
+		_, err = db.Exec("INSERT INTO coockies (user_id, session_token) VALUES (?, ?)", userID, sessionToken)
 		if err != nil {
-			log.Println("Failed to update session token:", err)
-			ErrorRender(w, 500, "Database Error")
+			log.Println("Failed to store session token:", err)
+			ErrorRender(w, 500, "Server Error")
 			return
 		}
-
-		// ✅ Set cookies
+		// Clear old 'user' cookie if it exists
 		http.SetCookie(w, &http.Cookie{
-			Name:     "user",
-			Value:    strconv.Itoa(userID),
-			Path:     "/",
-			MaxAge:   3600,
-			HttpOnly: true,
-			Secure:   false, // change to true in production
+			Name:   "user",
+			Value:  "",
+			Path:   "/",
+			MaxAge: -1,
 		})
 
 		http.SetCookie(w, &http.Cookie{
 			Name:     "session_token",
 			Value:    sessionToken,
 			Path:     "/",
-			MaxAge:   3600,
-			HttpOnly: true,
-			Secure:   false,
+			HttpOnly: true,                     // 🛡️ Hidden from JavaScript
+			SameSite: http.SameSiteStrictMode,  // 🛡️ No cross-site usage
+			MaxAge:   86400 * 7,                // 7 days
 		})
+		
 
 		http.Redirect(w, r, "/homepage", http.StatusSeeOther)
 	}
 }
-
-

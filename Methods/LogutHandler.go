@@ -1,16 +1,27 @@
 package Methods
 
-import "net/http"
+import (
+	"net/http"
+)
 
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {
-	// Remove the cookie by setting its MaxAge to -1 (expires immediately)
+	// ✅ Get the session_token cookie
+	cookie, err := r.Cookie("session_token")
+	if err == nil && cookie.Value != "" {
+		// ✅ Delete from coockies table
+		db.Exec("DELETE FROM coockies WHERE session_token = ?", cookie.Value)
+	}
+
+	// ✅ Delete session_token cookie from browser
 	http.SetCookie(w, &http.Cookie{
-		Name:   "user",
-		Value:  "0",
-		Path:   "/",
-		MaxAge: -1, // Forces expiration
+		Name:     "session_token",
+		Value:    "",
+		Path:     "/",
+		MaxAge:   -1, // expires immediately
+		HttpOnly: true,
+		SameSite: http.SameSiteStrictMode,
 	})
 
-	// Redirect user back to homepage
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	// ✅ Redirect to homepage as guest
+	http.Redirect(w, r, "/homepage", http.StatusSeeOther)
 }
