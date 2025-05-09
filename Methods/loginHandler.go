@@ -59,7 +59,6 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		// ✅ Generate and store new session token
 		sessionToken := generateSessionToken()
 		if sessionToken == "" {
 			ErrorRender(w, 500, "Token generation failed")
@@ -87,11 +86,10 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 			Name:     "session_token",
 			Value:    sessionToken,
 			Path:     "/",
-			HttpOnly: true,                     // 🛡️ Hidden from JavaScript
-			SameSite: http.SameSiteStrictMode,  // 🛡️ No cross-site usage
-			MaxAge:   86400 * 7,                // 7 days
+			HttpOnly: true,                    // 🛡️ Hidden from JavaScript
+			SameSite: http.SameSiteStrictMode, // 🛡️ No cross-site usage
+			MaxAge:   86400 * 7,               // 7 days
 		})
-		
 
 		http.Redirect(w, r, "/homepage", http.StatusSeeOther)
 	}
