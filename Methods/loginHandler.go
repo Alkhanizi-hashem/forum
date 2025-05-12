@@ -74,7 +74,6 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 			ErrorRender(w, 500, "Server Error")
 			return
 		}
-		// Clear old 'user' cookie if it exists
 		http.SetCookie(w, &http.Cookie{
 			Name:   "user",
 			Value:  "",
@@ -86,9 +85,10 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 			Name:     "session_token",
 			Value:    sessionToken,
 			Path:     "/",
-			HttpOnly: true,                    // 🛡️ Hidden from JavaScript
-			SameSite: http.SameSiteStrictMode, // 🛡️ No cross-site usage
-			MaxAge:   86400 * 7,               // 7 days
+			HttpOnly: true,
+			Secure:   true,                    
+			SameSite: http.SameSiteStrictMode, 
+			MaxAge:   86400 * 7,               
 		})
 
 		http.Redirect(w, r, "/homepage", http.StatusSeeOther)
