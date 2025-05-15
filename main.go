@@ -32,22 +32,23 @@ func main() {
 	http.HandleFunc("/logout", Methods.LogoutHandler)
 
 	// Prevent listing style directory
-http.HandleFunc("/style/", func(w http.ResponseWriter, r *http.Request) {
-	// Block access to "/style" root directory exactly
-	if r.URL.Path == "/style/" || r.URL.Path == "/style" {
-		Methods.ErrorRender(w, 404,"NIce try ^_^")
-		return
-	}
+	http.HandleFunc("/style/", func(w http.ResponseWriter, r *http.Request) {
+		// Block access to "/style" root directory exactly
+		if r.URL.Path == "/style/" || r.URL.Path == "/style" {
+			Methods.ErrorRender(w, 404, "NIce try ^_^")
+			return
+		}
 
-	// Serve static files safely
-	http.StripPrefix("/style/", http.FileServer(http.Dir("style"))).ServeHTTP(w, r)
-})
-
+		// Serve static files safely
+		http.StripPrefix("/style/", http.FileServer(http.Dir("style"))).ServeHTTP(w, r)
+	})
 
 	port := 8082
 	p := strconv.Itoa(port)
-	fmt.Printf("server started on port %s"+"\n"+"http://localhost:%s"+"\n", p, p)
-	err = http.ListenAndServe(":"+fmt.Sprint(port), nil)
+	fmt.Printf("server started on port %s"+"\n"+"https://localhost:%s"+"\n", p, p)
+	// err = http.ListenAndServe(":"+fmt.Sprint(port), nil)
+	err = http.ListenAndServeTLS(":"+fmt.Sprint(port), "Security/cert.pem", "Security/key.pem", nil)
+
 	if err != nil {
 		fmt.Println("error starting server: ", err)
 		os.Exit(0)
