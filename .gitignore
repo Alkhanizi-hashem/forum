@@ -1,0 +1,3 @@
+Security/*.pem
+users.db
+users.db-*
